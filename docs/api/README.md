@@ -21,7 +21,7 @@ El contrato define las entradas y respuestas. Los módulos se identifican por et
 
 ## 002
 
-[Plan de 002-user-profile](../../specs/002-user-profile/plan.md) · 6 operaciones
+[Plan de 002-user-profile](../../specs/002-user-profile/plan.md) · 10 operaciones
 
 | Operación | Acceso | Función |
 | --- | --- | --- |
@@ -31,6 +31,10 @@ El contrato define las entradas y respuestas. Los módulos se identifican por et
 | `GET /users/{userId}` | client | Consultar perfil filtrado |
 | `PUT /me/birthday-access` | client | Configurar privacidad del cumpleaños |
 | `PUT /me/photo-access` | client | Configurar privacidad de la fotografía |
+| `POST /me/photo` | auth | Subir o reemplazar la imagen del titular |
+| `DELETE /me/photo` | auth | Quitar la foto propia |
+| `GET /users/{userId}/photo` | auth | Leer foto autorizada sin caché |
+| `GET /me/audience` | client | Listar destinatarios aceptados y sin bloqueo |
 
 ## 003
 

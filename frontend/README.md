@@ -1,4 +1,4 @@
-# React · Fase 1
+# React · Fase 2
 
 [Arranque con Compose](../README.md) · [Arquitectura](../docs/architecture/README.md)
 
@@ -11,3 +11,6 @@ docker compose exec frontend npm run build
 ```
 
 Para actualizar dependencias, usar Node 24 y npm desde frontend y versionar package-lock.json. La imagen ejecuta npm ci.
+
+
+La [Fase 2](../specs/002-user-profile/plan.md) añade perfil, fotografía, privacidad y cambio de contraseña.

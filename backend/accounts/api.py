@@ -16,6 +16,7 @@ from django.urls import path
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
+from . import profiles
 from .models import Account, Factor, LoginSession
 from .security import Problem, authenticate_session, challenge, current, limit, mail, second_factor
 
@@ -140,15 +141,8 @@ def dispatch(request, route, data, sid):
     if route.startswith("auth/totp/") or route in ("auth/recover", "me/totp/disable"):
         return second_factor(request, data, route.split("/")[-1])
     user = current(request)
-    if route == "me":
-        return {
-            "id": user.pk,
-            "username": user.username,
-            "email": user.email,
-            "role": user.role,
-            "display_name": user.username,
-            "totp_enabled": Factor.objects.filter(account=user).exists(),
-        }
+    if route.startswith(("me", "users/")):
+        return profiles.dispatch(request, user, route, data, sid)
     if route == "admin/session":
         if user.role != "ADMIN":
             logging.getLogger(__name__).warning("Acceso administrativo denegado para %s", user.pk)
@@ -179,11 +173,11 @@ def dispatch(request, route, data, sid):
 
 @never_cache
 def endpoint(request, route, method, sid=None):
-    if request.method != method:
+    if request.method not in method.split("|"):
         return error(Problem("Método no permitido.", 405))
     try:
         data = {}
-        if method == "POST":
+        if request.method in ("POST", "PUT") and route != "me/photo":
             if len(request.body) > 8192:
                 raise Problem("Solicitud demasiado grande.")
             if request.body:
@@ -191,6 +185,8 @@ def endpoint(request, route, method, sid=None):
             if not isinstance(data, dict):
                 raise Problem("Entrada no válida.")
         result = dispatch(request, route, data, sid)
+        if isinstance(result, HttpResponse):
+            return result
         if isinstance(result, Problem):
             return error(result)
         return HttpResponse(status=204) if result is None else JsonResponse(result)
@@ -205,8 +201,11 @@ def endpoint(request, route, method, sid=None):
 urlpatterns = [
     path(route, endpoint, {"route": route, "method": method})
     for method, routes in {
-        "GET": "auth/csrf me sessions plans admin/session",
-        "POST": "auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
+        "GET": "auth/csrf sessions plans admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
+        "GET|PUT": "me",
+        "PUT": "me/photo-access me/birthday-access",
+        "POST|DELETE": "me/photo",
+        "POST": "me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
         "DELETE": "sessions/<uuid:sid>",
     }.items()
     for route in routes.split()

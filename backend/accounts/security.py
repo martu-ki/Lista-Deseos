@@ -34,8 +34,10 @@ def limit(scope, identity, count=10):
         raise Problem("Demasiados intentos. Vuelve en 5 minutos.", 429, "THROTTLED")
 
 
-def mail(account, verification=False):
+def mail(account, verification=False, password_changed=False):
     body = "Cambió la configuración de doble factor de tu cuenta. Si no fuiste tú, contacta con soporte."
+    if password_changed:
+        body = "Se cambió tu contraseña y se cerraron todas las sesiones. Si no fuiste tú, contacta con soporte."
     if verification:
         token = signing.dumps([str(account.pk), account.email], salt="verify-email")
         body = f"Para verificar tu correo, abre este enlace en las próximas 24 horas:\n\n{settings.PUBLIC_ORIGIN}/#verify={token}\n\nSi no solicitaste esta cuenta, ignora este mensaje."

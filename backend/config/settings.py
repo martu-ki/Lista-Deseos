@@ -65,6 +65,7 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
+MEDIA_ROOT = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".private-media")
 USE_TZ = True
 TIME_ZONE = "UTC"
 LANGUAGE_CODE = "es-cl"

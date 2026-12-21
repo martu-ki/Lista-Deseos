@@ -1,5 +1,6 @@
 .env
 .local-mail/
+.private-media/
 .env.*
 !.env.example
 node_modules/

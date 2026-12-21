@@ -1,0 +1,258 @@
+.profile {
+  padding-bottom: 72px;
+}
+.profile-grid {
+  width: min(1010px, 90%);
+  margin: 45px auto 0;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 65px;
+  align-items: start;
+}
+.profile aside {
+  overflow-wrap: anywhere;
+  padding-top: 9px;
+}
+.profile aside h3 {
+  font: 28px Georgia;
+  margin: 16px 0 2px;
+}
+.profile nav {
+  display: grid;
+  gap: 6px;
+  margin-top: 30px;
+}
+.profile nav a,
+.profile button,
+.profile .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.profile nav a {
+  padding: 14px 16px;
+  border-radius: 13px;
+}
+.profile nav [aria-current] {
+  background: #f8e4da;
+  color: #952e2a;
+}
+.profile h2 {
+  text-align: left;
+  margin: 0 0 24px;
+}
+.profile fieldset {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.profile .pane {
+  min-width: 0;
+  padding: 28px 32px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 5px 14px #63341b04;
+}
+.profile .photo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.portrait {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  background: #f9dfca;
+  color: var(--accent);
+  font: 36px Georgia;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile small,
+.profile p {
+  margin: 4px 0 0;
+  font-weight: 400;
+}
+.profile h3 {
+  margin: 0;
+}
+.profile .tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 13px;
+  flex-wrap: wrap;
+}
+.profile .text-action {
+  color: var(--accent);
+}
+.profile .row {
+  padding-top: 15px;
+  margin-top: 15px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+.profile .btn {
+  margin-top: 22px;
+  padding: 13px 23px;
+}
+.profile .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.profile form h3 {
+  margin-bottom: 15px;
+}
+.profile form p {
+  margin-bottom: 18px;
+}
+.profile input:read-only:not([type="checkbox"], [type="radio"]) {
+  background: #f4f1ef;
+  color: #756876;
+}
+.profile input[hidden] {
+  display: none;
+}
+.profile .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+.profile .choices label {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 11px;
+  cursor: pointer;
+  position: relative;
+}
+.choices label,
+.contacts label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+.choices label:has(:checked) {
+  background: #fff0e7;
+  color: var(--accent);
+  border-color: #d38871;
+}
+.choices input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  margin: 0;
+  height: 100%;
+}
+.choices label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.contacts input {
+  width: auto;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.contacts {
+  display: grid;
+  gap: 10px;
+  max-height: 225px;
+  overflow: auto;
+  padding: 6px;
+}
+.profile .feedback {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
+}
+.profile [role="status"],
+.profile [role="alert"] {
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
+.profile [role="status"] {
+  background: #dceee3;
+}
+.profile button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+@media (max-width: 870px) {
+  .profile-grid {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 26px;
+  }
+  .profile .pane {
+    padding: 22px;
+  }
+}
+@media (max-width: 720px) {
+  .profile-grid {
+    display: block;
+    margin-top: 12px;
+  }
+  .profile aside h3,
+  .profile aside p,
+  .profile .eyebrow {
+    display: none;
+  }
+  .profile nav {
+    display: flex;
+    justify-content: space-around;
+    border-bottom: 1px solid var(--line);
+    margin: 0 0 24px;
+    padding-bottom: 14px;
+  }
+  .profile nav a {
+    padding: 10px 7px;
+    font-size: 13px;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .profile .fields {
+    display: block;
+  }
+  .profile .portrait {
+    width: 72px;
+    height: 72px;
+  }
+  .profile .photo {
+    gap: 14px;
+  }
+  .profile .tools {
+    gap: 12px;
+  }
+  .profile button {
+    font-size: 14px;
+  }
+  .profile .choices {
+    display: grid;
+  }
+  .profile .logo {
+    font-size: 18px;
+  }
+  .profile .pane {
+    padding: 19px;
+  }
+  .profile p {
+    font-size: 14px;
+  }
+  .profile .btn {
+    width: 100%;
+  }
+}

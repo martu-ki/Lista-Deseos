@@ -3,6 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { api, ApiError, type User, type Step } from "./api";
 import { Brand, Home } from "./Home";
+import { Profile } from "./Profile";
 import { Status } from "./Status";
 type Enrollment = { secret: string; provisioning_uri: string };
 type Session = { id: string; current: boolean; created_at: string };
@@ -18,6 +19,8 @@ const titles: Record<string, string> = {
   enroll: "Conecta tu autenticador",
   codes: "Guarda tus códigos",
   cuenta: "Mi cuenta",
+  privacidad: "Privacidad",
+  seguridad: "Seguridad",
   sessions: "Sesiones abiertas",
   admin: "Administración",
   remove: "Confirma la desactivación",
@@ -181,6 +184,24 @@ export function App() {
   if (screen === "diagnostico") return <Status />;
   if (home) return <Home signed={!!user} />;
   if (!loaded) return <main className="panel">Comprobando sesión…</main>;
+  if (user && ["cuenta", "privacidad", "seguridad"].includes(screen)) {
+    return (
+      <Profile
+        user={user}
+        screen={
+          screen === "privacidad" && user.role === "ADMIN" ? "cuenta" : screen
+        }
+        setUser={setUser}
+        onExpired={(message) => {
+          setUser(null);
+          setEmail("");
+          go("login", message);
+        }}
+        onSessions={listSessions}
+        onAdmin={() => go("admin")}
+      />
+    );
+  }
   const labels: Record<string, string> = {
     registro: "Crear cuenta gratis",
     login: "Entrar",
@@ -197,7 +218,15 @@ export function App() {
     (["enroll", "otp", "recover", "remove"].includes(screen) && !challenge) ||
     (screen === "codes" && !codes.length) ||
     (!user &&
-      ["cuenta", "admin", "enable", "disable", "sessions"].includes(screen));
+      [
+        "cuenta",
+        "privacidad",
+        "seguridad",
+        "admin",
+        "enable",
+        "disable",
+        "sessions",
+      ].includes(screen));
   return (
     <>
       <header className="wrap">
@@ -220,52 +249,6 @@ export function App() {
           <a href="#cuenta">Ir a mi cuenta</a>
         ) : (
           <>
-            {screen === "cuenta" && user && (
-              <>
-                <h3>Hola, @{user.username}</h3>
-                <p>{user.email}</p>
-                <p>
-                  {user.role === "ADMIN"
-                    ? "Administrador"
-                    : "Cliente · Plan GRATIS"}
-                </p>
-                <p>
-                  Doble factor {user.totp_enabled ? "activado" : "desactivado"}
-                </p>
-                {user.role === "ADMIN" ? (
-                  <button
-                    onClick={() =>
-                      run(async () => {
-                        await api("admin/session");
-                        go("admin");
-                      })
-                    }
-                  >
-                    Acceder como administrador
-                  </button>
-                ) : (
-                  <a href={user.totp_enabled ? "#disable" : "#enable"}>
-                    {user.totp_enabled ? "Desactivar" : "Activar"} doble factor
-                  </a>
-                )}
-                <button onClick={() => run(listSessions)}>
-                  Ver sesiones abiertas
-                </button>
-                <button
-                  className="btn"
-                  onClick={() =>
-                    run(async () => {
-                      await api("auth/logout", {});
-                      setUser(null);
-                      setEmail("");
-                      go("login", "Has cerrado sesión.");
-                    })
-                  }
-                >
-                  Cerrar sesión
-                </button>
-              </>
-            )}
             {screen === "admin" && user?.role === "ADMIN" && (
               <p>
                 Acceso verificado con doble factor. La gestión de usuarios

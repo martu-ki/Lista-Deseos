@@ -1,12 +1,12 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 1 · Portada y autenticación**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 2 · Perfil personal**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
 
-## Inicio rápido · Fase 1
+## Inicio rápido · Fase 2
 
 Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
 
@@ -34,10 +34,21 @@ Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data
 
 1. Elige **Empezar gratis**, escribe usuario, correo y una contraseña de al menos 12 caracteres. El registro público siempre crea un cliente GRATIS.
 2. En desarrollo los mensajes se guardan en la carpeta `.local-mail` de la raíz del repositorio. Abre el último archivo .log con un editor de texto, copia la URL completa que contiene `/#verify=` y pulsa **Confirmar correo** en el navegador. El enlace dura 24 horas y solo funciona una vez. También puedes solicitar otro desde el inicio de sesión.
-3. Inicia sesión y entra en **Mi cuenta**. Para activar el doble factor confirma la contraseña, escanea el QR con tu autenticador e introduce el código. Guarda los diez códigos de recuperación fuera del equipo. Al cambiar de factor se cierran las sesiones previas. Espera un código nuevo antes de iniciar sesión.
+3. Inicia sesión y entra en **Mi cuenta → Seguridad**. Para activar el doble factor confirma la contraseña, escanea el QR con tu autenticador e introduce el código. Guarda los diez códigos de recuperación fuera del equipo. Al cambiar de factor se cierran las sesiones previas. Espera un código nuevo antes de iniciar sesión.
 4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. La gestión de usuarios, las listas y los cobros pertenecen a fases posteriores.
 
 [Flujo de identidad](specs/001-authentication/spec.md) · [Protección de cuentas](specs/008-security/spec.md) · [Pruebas de API](backend/tests/test_accounts.py) · [Pruebas de interfaz](frontend/src/App.test.tsx)
+
+### Mi cuenta · Fase 2
+
+- [Perfil personal](http://localhost:8080/#cuenta). Edita el nombre público, el usuario, el teléfono y la fecha de nacimiento. Deja los campos opcionales vacíos para borrarlos. El correo verificado se conserva como identificador de acceso.
+- **Foto de perfil**. Elige una imagen fija JPG, PNG o WebP de hasta 5 MiB y 16 megapíxeles, revisa la vista previa y pulsa **Guardar foto**. Para quitarla, confirma la eliminación. La fotografía se guarda aparte del formulario de datos.
+- [Privacidad](http://localhost:8080/#privacidad). Cada cliente puede elegir por separado quién ve su foto y su fecha de nacimiento. Inicialmente la foto se comparte con contactos aceptados y la fecha es privada. El teléfono y el correo siempre son privados. La selección individual solo se habilita con contactos aceptados. La creación de vínculos se implementará en 004.
+- [Seguridad](http://localhost:8080/#seguridad). Introduce tu contraseña actual y confirma la nueva. Se cierran todas las sesiones, se invalidan desafíos pendientes y se envía un aviso por el canal configurado. Tu segundo factor sigue activo si ya lo tenías configurado.
+
+Las imágenes de desarrollo se guardan en `backend/.private-media`, fuera del contenido estático y de Git. Incluir esta carpeta en las copias de seguridad junto con MySQL. No publicarla directamente. La aplicación verifica permisos en cada solicitud de imagen.
+
+[Especificación 002](specs/002-user-profile/spec.md) · [Plan y contratos](specs/002-user-profile/plan.md) · [Evidencias](specs/002-user-profile/tasks.md)
 
 ### Variables de desarrollo
 
@@ -90,9 +101,9 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | --- | --- | --- |
 | [ADR-005](docs/decisions/ADR-005-architecture.md) | React, TypeScript, Vite y React Router. Python 3.13, Django 5.2 LTS y Django REST Framework | [Arquitectura y despliegue](docs/architecture/README.md) |
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
-| [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [60 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
+| [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [64 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. La Fase 1 implementa las operaciones de 001 y 008, GET /me, GET /plans y GET /admin/session. Las 60 operaciones del catálogo incluyen las fases futuras.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. La Fase 2 incluye las operaciones de 001, 002 y 008, GET /plans y GET /admin/session. Las 64 operaciones del catálogo incluyen las fases futuras.
 
 ### Pantallas y acciones
 

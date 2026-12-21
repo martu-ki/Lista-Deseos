@@ -1,7 +1,7 @@
 import uuid
 
 from django.contrib.auth.models import AbstractUser
-from django.db import models
+from django.db import models, transaction
 
 
 class BinaryUUIDField(models.UUIDField):
@@ -66,3 +66,96 @@ class LoginSession(models.Model):
     expires_at = models.DateTimeField()
     verified_factor = models.BooleanField()
     version = models.PositiveIntegerField()
+
+
+class ProfileRecord(models.Model):
+    id = BinaryUUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+
+
+class Relation(ProfileRecord):
+    low = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="+")
+    high = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="+")
+    sender = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="+")
+    state = models.CharField(max_length=16, default="PENDING")
+
+    class Meta:
+        db_table = "relation"
+        constraints = (
+            models.UniqueConstraint(fields=["low", "high"], name="unique_pair"),
+            models.CheckConstraint(
+                condition=models.Q(low__lt=models.F("high")), name="ordered_pair"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(sender=models.F("low")) | models.Q(sender=models.F("high")),
+                name="sender_in_pair",
+            ),
+        )
+
+    def other(self, owner):
+        return self.high if self.low_id == owner.pk else self.low
+
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.state != "ACCEPTED":
+            Recipient.objects.filter(relation=self).delete()
+
+
+class Block(ProfileRecord):
+    blocker = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="+")
+    blocked = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="+")
+
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        low, high = sorted((self.blocker_id, self.blocked_id))
+        pair = Relation.objects.select_for_update().filter(low_id=low, high_id=high).first()
+        if pair:
+            pair.state = "BLOCKED"
+            pair.save(update_fields=["state"])
+
+    class Meta:
+        db_table = "block"
+        constraints = (
+            models.UniqueConstraint(fields=["blocker", "blocked"], name="unique_block"),
+            models.CheckConstraint(
+                condition=~models.Q(blocker=models.F("blocked")), name="not_self_block"
+            ),
+        )
+
+
+class Policy(ProfileRecord):
+    owner = models.ForeignKey(Account, on_delete=models.CASCADE)
+    visibility = models.CharField(max_length=20, default="PRIVATE")
+    relations = models.ManyToManyField(Relation, through="Recipient")
+
+    class Meta:
+        db_table = "policy"
+
+
+class Recipient(ProfileRecord):
+    policy = models.ForeignKey(Policy, on_delete=models.CASCADE)
+    relation = models.ForeignKey(Relation, on_delete=models.CASCADE)
+
+    class Meta:
+        db_table = "recipient"
+        constraints = (
+            models.UniqueConstraint(fields=["policy", "relation"], name="unique_recipient"),
+        )
+
+
+class Profile(ProfileRecord):
+    account = models.OneToOneField(Account, on_delete=models.CASCADE)
+    display_name = models.CharField(max_length=80)
+    phone = models.CharField(max_length=25, blank=True)
+    birthday = models.DateField(null=True, blank=True)
+    photo = models.FileField(upload_to="profiles/", blank=True)
+    photo_policy = models.OneToOneField(Policy, on_delete=models.PROTECT, related_name="+")
+    birthday_policy = models.OneToOneField(Policy, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "profile"

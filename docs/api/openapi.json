@@ -3,7 +3,7 @@
   "info": {
     "title": "Lista de Deseos",
     "version": "1.0.0",
-    "description": "Contrato aprobado en ADR-007. Implementación pendiente. Los identificadores de módulo corresponden a specs/."
+    "description": "Contrato objetivo de ADR-007. Consultar README para el alcance implementado y specs/ para los criterios de aceptación."
   },
   "servers": [
     {
@@ -3343,6 +3343,200 @@
           }
         }
       }
+    },
+    "/me/photo": {
+      "post": {
+        "tags": [
+          "002"
+        ],
+        "summary": "Subir o reemplazar la imagen del titular",
+        "operationId": "post_me_photo",
+        "x-access": "auth",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Self"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Imagen fija JPEG, PNG o WebP. Máximo 5 MiB y 16 megapíxeles."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "002"
+        ],
+        "summary": "Quitar la foto propia",
+        "operationId": "delete_me_photo",
+        "x-access": "auth",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/photo": {
+      "get": {
+        "tags": [
+          "002"
+        ],
+        "summary": "Leer foto autorizada sin caché",
+        "operationId": "get_users_userId_photo",
+        "x-access": "auth",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/audience": {
+      "get": {
+        "tags": [
+          "002"
+        ],
+        "summary": "Listar destinatarios aceptados y sin bloqueo",
+        "operationId": "get_me_audience",
+        "x-access": "client",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Audience"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3547,11 +3741,13 @@
         "properties": {
           "current_password": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 256
           },
           "new_password": {
             "type": "string",
-            "minLength": 1
+            "minLength": 12,
+            "maxLength": 256
           }
         },
         "required": [
@@ -3565,16 +3761,13 @@
         "properties": {
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 50
           },
           "display_name": {
             "type": "string",
-            "minLength": 1
-          },
-          "photo": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "minLength": 1,
+            "maxLength": 80
           },
           "birthday": {
             "type": "string",
@@ -3582,13 +3775,15 @@
           },
           "phone": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 25
           }
         },
         "required": [
           "username",
           "display_name"
-        ]
+        ],
+        "description": "PUT sustituye los datos de texto. Para borrar el teléfono o cumpleaños se omite ese campo. La foto se actualiza por separado."
       },
       "Self": {
         "type": "object",
@@ -3622,8 +3817,9 @@
           },
           "photo": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri-reference",
+            "pattern": "^/api/v1/users/[0-9a-f-]{36}/photo$",
+            "description": "Ruta del mismo origen. Requiere sesión y permiso vigente."
           },
           "birthday": {
             "type": "string",
@@ -3632,6 +3828,12 @@
           "phone": {
             "type": "string",
             "minLength": 1
+          },
+          "birthday_access": {
+            "$ref": "#/components/schemas/Access"
+          },
+          "photo_access": {
+            "$ref": "#/components/schemas/Access"
           }
         },
         "required": [
@@ -3640,7 +3842,9 @@
           "display_name",
           "email",
           "role",
-          "totp_enabled"
+          "totp_enabled",
+          "birthday_access",
+          "photo_access"
         ]
       },
       "Public": {
@@ -3661,8 +3865,9 @@
           },
           "photo": {
             "type": "string",
-            "format": "uri",
-            "pattern": "^https://"
+            "format": "uri-reference",
+            "pattern": "^/api/v1/users/[0-9a-f-]{36}/photo$",
+            "description": "Ruta del mismo origen. Requiere sesión y permiso vigente."
           },
           "birthday": {
             "type": "string",
@@ -4377,6 +4582,35 @@
         "required": [
           "code"
         ]
+      },
+      "Audience": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "username"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "username": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
