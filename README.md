@@ -1,6 +1,6 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Especificación en borrador**
+**Versión objetivo 1.0.0 · Cuatro decisiones aprobadas · Implementación pendiente**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
@@ -10,7 +10,7 @@ Este README describe el comportamiento esperado. En el desarrollo guiado por esp
 
 - **Visitante** — Puede conocer el servicio, comparar los planes, registrarse e iniciar sesión.
 - **Cliente** — Gestiona su perfil, su lista de deseos, sus preferencias y sus contactos.
-- **Administrador** — Es un rol diferenciado. Sus permisos concretos quedan pendientes de definición (D-02).
+- **Administrador** — Gestiona cuentas, suscripciones, reportes y auditoría con permisos limitados y TOTP obligatorio.
 
 El **rol** determina qué acciones puede realizar una cuenta. El **plan** determina qué prestaciones incluye. GRATIS y PREMIUM son planes de cliente.
 
@@ -32,15 +32,13 @@ Cada fila identifica un requisito y un escenario de prueba. La última columna i
 | RF-10 | Consultar preferencias | Ana ha autorizado a Luis como contacto | Luis abre las preferencias de Ana | Puede consultar las preferencias que Ana ha compartido con él. |
 | RF-11 | Cerrar sesión | Un cliente ha iniciado sesión | Cierra sesión e intenta volver a su perfil | El sistema solicita autenticación antes de mostrar los datos. |
 
-### Escenarios de seguridad propuestos
-
-Estos criterios concretan la propuesta de arquitectura de seguridad. Deben revisarse al definir los permisos y la privacidad.
+### Escenarios de seguridad
 
 | ID | Requisitos relacionados | Prueba de aceptación |
 | --- | --- | --- |
 | SEG-01 | RF-03, RF-04 | Si un cliente intenta modificar el perfil de otra persona mediante una petición directa al backend, el servidor rechaza el cambio y conserva los datos originales. |
 | SEG-02 | RF-08 a RF-10 | Si Luis conoce el identificador de Ana pero carece de autorización, al solicitar sus preferencias no recibe datos privados. |
-| SEG-03 | RF-03 | Si se habilita el doble factor para una cuenta, introducir solo la contraseña correcta no da acceso. El acceso se concede al validar también el segundo factor. |
+| SEG-03 | RF-03 | Cuando la cuenta requiere segundo factor, introducir solo la contraseña correcta no da acceso. El acceso se concede al validar también el segundo factor. |
 | SEG-04 | RF-11 | Si se reutiliza la sesión cerrada para solicitar el perfil al servidor, la petición se rechaza. |
 
 ## Diseño técnico previsto
@@ -64,14 +62,33 @@ Estos criterios concretan la propuesta de arquitectura de seguridad. Deben revis
 | `friends_list` | Vinculación y consulta de contactos | RF-08 a RF-10 |
 | `logout` | Cierre de sesión | RF-11 |
 
-## Decisiones pendientes
+## Decisiones aprobadas
 
-| ID | Pregunta por resolver | Afecta a |
+| Registro de decisión | Acuerdo | Reglas | Caso clave |
+| --- | --- | --- | --- |
+| [D-01 · Planes y pagos](docs/decisions/ADR-001-pricing.md) | Modelo freemium. | RN-01 a RN-06 | CA-01 |
+| [D-02 · Roles y administración](docs/decisions/ADR-002-roles.md) | Aplicar control de acceso por roles (RBAC) y mínimo privilegio. | RN-07 a RN-12 | CA-02 |
+| [D-03 · Contactos y privacidad](docs/decisions/ADR-003-privacy.md) | La solicitud expresa el consentimiento del remitente y la aceptación el del destinatario. | RN-13 a RN-20 | CA-03 |
+| [D-04 · Autenticación y recuperación](docs/decisions/ADR-004-authentication.md) | Correo verificado y contraseña para todos. TOTP obligatorio para administradores y opcional para clientes. | RN-21 a RN-28 | CA-04 |
+
+PREMIUM cuesta **$1.990 CLP al mes o $19.900 CLP al año**. GRATIS permite una lista, 20 deseos, 15 contactos y una imagen por deseo. PREMIUM admite cinco imágenes por deseo y elimina los límites de listas, deseos y contactos. [Comparar todas las prestaciones](docs/decisions/ADR-001-pricing.md).
+
+## Documentación SDD
+
+Cada especificación define el comportamiento esperado. Los planes técnicos son propuestas y las tareas indican el trabajo pendiente.
+
+| Especificación | Requisitos | Implementación |
 | --- | --- | --- |
-| D-01 | ¿Qué funciones y límites incluye cada plan? ¿Cuánto cuesta PREMIUM y cómo se gestiona el pago? | RF-01 y prestaciones por plan |
-| D-02 | ¿Qué operaciones y datos puede consultar o modificar el administrador? | RF-03, SEG-01 |
-| D-03 | ¿La vinculación requiere aceptación mutua? ¿Cómo se revoca? ¿Se comparte también la lista de deseos o solo las preferencias? | RF-06, RF-08 a RF-10, SEG-02 |
-| D-04 | ¿Para qué cuentas será obligatorio u opcional el doble factor? ¿Qué método y mecanismo de recuperación se usarán? | RF-03, SEG-03 |
+| [001 · Autenticación](specs/001-authentication/spec.md) | RF-02, RF-03, RF-11, SEG-03, SEG-04 | [Plan](specs/001-authentication/plan.md) · [Tareas](specs/001-authentication/tasks.md) |
+| [002 · Perfil personal](specs/002-user-profile/spec.md) | RF-04, RF-05, SEG-01 | [Plan](specs/002-user-profile/plan.md) · [Tareas](specs/002-user-profile/tasks.md) |
+| [003 · Listas de deseos](specs/003-wish-list/spec.md) | RF-06 | [Plan](specs/003-wish-list/plan.md) · [Tareas](specs/003-wish-list/tasks.md) |
+| [004 · Contactos](specs/004-contacts/spec.md) | RF-08, RF-09, RF-10, SEG-02 | [Plan](specs/004-contacts/plan.md) · [Tareas](specs/004-contacts/tasks.md) |
+| [005 · Preferencias](specs/005-preferences/spec.md) | RF-07, RF-10, SEG-02 | [Plan](specs/005-preferences/plan.md) · [Tareas](specs/005-preferences/tasks.md) |
+| [006 · Planes y suscripciones](specs/006-subscriptions/spec.md) | RF-01, RF-06 | [Plan](specs/006-subscriptions/plan.md) · [Tareas](specs/006-subscriptions/tasks.md) |
+| [007 · Administración](specs/007-administration/spec.md) | RF-03, SEG-01 | [Plan](specs/007-administration/plan.md) · [Tareas](specs/007-administration/tasks.md) |
+| [008 · Seguridad y recuperación](specs/008-security/spec.md) | SEG-01 a SEG-04, RF-03, RF-05 | [Plan](specs/008-security/plan.md) · [Tareas](specs/008-security/tasks.md) |
+
+[Arquitectura](docs/architecture/README.md) · [Frontend](frontend/README.md) · [Backend](backend/README.md) · [Pruebas](tests/README.md)
 
 ## Cómo desarrollar un cambio con SDD
 
@@ -81,6 +98,6 @@ Estos criterios concretan la propuesta de arquitectura de seguridad. Deben revis
 4. **Implementar y verificar.** Preparar las pruebas a partir de los escenarios, implementar el cambio y ejecutar las pruebas relacionadas.
 5. **Revisar.** Incluir en la solicitud de cambios los ID cubiertos, los resultados de las pruebas y cualquier decisión pendiente que limite el alcance.
 
-Por ejemplo, para incorporar contactos por QR, primero se define en D-03 cuándo queda autorizado un contacto. Después se actualizan RF-09 y RF-10 y se comprueba tanto la vinculación correcta como el rechazo de una consulta sin permiso (SEG-02).
+Por ejemplo, al implementar RF-09, comprobar que el QR identifica la cuenta y que la lectura de preferencias sigue bloqueada hasta la aceptación del vínculo y la comprobación de visibilidad (D-03, SEG-02).
 
 Un requisito se considera completado cuando su comportamiento coincide con la especificación, se han resuelto las decisiones que lo condicionan y existen resultados de prueba que demuestran el cumplimiento de sus criterios.
