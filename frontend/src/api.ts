@@ -1,0 +1,48 @@
+export type User = {
+  id: string;
+  username: string;
+  email: string;
+  role: "ADMIN" | "CLIENT";
+  totp_enabled: boolean;
+};
+export type Step = {
+  state: "AUTHENTICATED" | "TOTP_REQUIRED" | "ENROLL_REQUIRED";
+  challenge: string;
+};
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code: string,
+  ) {
+    super(message);
+  }
+}
+export async function api<T>(
+  path: string,
+  body?: object,
+  method = body ? "POST" : "GET",
+): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (method !== "GET")
+    headers["X-CSRFToken"] = (
+      await api<{ csrfToken: string }>("auth/csrf")
+    ).csrfToken;
+  const res = await fetch("/api/v1/" + path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  if (res.status === 204) return undefined as T;
+  const data = await res.json();
+  if (!res.ok)
+    throw new ApiError(
+      data.message || "No se pudo completar la solicitud.",
+      res.status,
+      data.code,
+    );
+  return data;
+}

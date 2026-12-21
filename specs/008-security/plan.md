@@ -14,3 +14,9 @@
 **Tablas principales** — account, session, challenge, totp, recovery_code, audit, outbox. Consultar el [modelo de datos](../../docs/database/er-model.md) y el [diccionario](../../docs/database/data-dictionary.md).
 
 Vincular cada caso de aceptación con el operationId y la prueba correspondiente. Comprobar la respuesta y los cambios persistidos antes de cerrar la tarea.
+
+## Implementación de Fase 1
+
+Django gestiona la cookie y la autenticación. [API](../../backend/accounts/api.py) aplica permisos de cuenta y [seguridad](../../backend/accounts/security.py) gestiona los desafíos. Las escrituras del navegador incluyen X-CSRFToken. La tabla account conserva plan FREE hasta desarrollar 006. LoginSession vincula la sesión de Django con su identificador público y su versión. Los errores de acceso se registran sin secretos.
+
+La versión de desarrollo usa límites en memoria por proceso. Antes de ampliar el despliegue se requiere un contador compartido, entrega de alertas con reintentos, auditoría persistente y un procedimiento de identidad para pérdida de todos los medios. El cambio de contraseña queda para 002.

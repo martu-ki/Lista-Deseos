@@ -1,6 +1,6 @@
 from django.db import Error, connection
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -23,6 +23,7 @@ def ready(request):
 
 
 urlpatterns = [
+    path("api/v1/", include("accounts.api")),
     path("health/live", live),
     path("health/ready", ready),
 ]

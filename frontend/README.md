@@ -1,8 +1,8 @@
-# React · Fase 0
+# React · Fase 1
 
 [Arranque con Compose](../README.md) · [Arquitectura](../docs/architecture/README.md)
 
-React Router monta la pantalla de disponibilidad. Vite sirve TypeScript y Tailwind CSS. Nginx enruta las consultas de salud al backend en el mismo origen. Mantener las credenciales fuera del navegador.
+React Router monta la portada y los formularios. La ruta #diagnostico conserva la comprobación de disponibilidad. Vite sirve TypeScript y Tailwind CSS. Nginx enruta las consultas de salud al backend en el mismo origen. Mantener las credenciales fuera del navegador.
 
 ```sh
 docker compose exec frontend npm run lint

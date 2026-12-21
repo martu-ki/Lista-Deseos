@@ -3239,6 +3239,110 @@
           }
         }
       }
+    },
+    "/auth/resend": {
+      "post": {
+        "tags": [
+          "001"
+        ],
+        "summary": "Reenviar verificación de correo",
+        "operationId": "post_auth_resend",
+        "x-access": "public",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/session": {
+      "get": {
+        "tags": [
+          "007"
+        ],
+        "summary": "Comprobar sesión administrativa",
+        "operationId": "get_admin_session",
+        "x-access": "admin",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "const": "ADMIN"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3302,11 +3406,13 @@
           },
           "username": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 50
           },
           "password": {
             "type": "string",
-            "minLength": 1
+            "minLength": 12,
+            "maxLength": 256
           }
         },
         "required": [

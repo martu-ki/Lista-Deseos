@@ -1,4 +1,4 @@
-name: Fase 0
+name: Lista de Deseos
 on:
   push:
     branches: [main]
@@ -33,6 +33,9 @@ jobs:
           docker compose exec -T backend python manage.py check
           docker compose exec -T backend python manage.py makemigrations --check --dry-run
           docker compose exec -T backend python manage.py migrate --check
+          docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot' <<'SQL'
+          GRANT ALL ON test_lista_deseos.* TO 'deseos'@'%';
+          SQL
           docker compose exec -T backend pytest -q
           docker compose exec -T backend python -m openapi_spec_validator /contracts/openapi.json
       - name: Comprobar acceso, caída y recuperación de MySQL

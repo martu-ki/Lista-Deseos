@@ -1,10 +1,10 @@
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { Status } from "./Status";
+import { App } from "./App";
 import "./style.css";
 
-const router = createBrowserRouter([{ path: "/", Component: Status }]);
+const router = createBrowserRouter([{ path: "*", Component: App }]);
 createRoot(document.getElementById("root")!).render(
   <RouterProvider router={router} />,
 );

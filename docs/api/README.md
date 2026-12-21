@@ -6,13 +6,14 @@ El contrato define las entradas y respuestas. Los módulos se identifican por et
 
 ## 001
 
-[Plan de 001-authentication](../../specs/001-authentication/plan.md) · 7 operaciones
+[Plan de 001-authentication](../../specs/001-authentication/plan.md) · 8 operaciones
 
 | Operación | Acceso | Función |
 | --- | --- | --- |
 | `GET /auth/csrf` | public | Obtener protección CSRF |
 | `POST /auth/register` | public | Registrar cliente y enviar verificación |
 | `POST /auth/verify-email` | public | Confirmar correo |
+| `POST /auth/resend` | public | Reenviar enlace de verificación |
 | `POST /auth/login` | public | Validar contraseña e iniciar sesión o desafío |
 | `GET /sessions` | auth | Consultar sesiones propias |
 | `DELETE /sessions/{sessionId}` | auth | Revocar sesión propia |
@@ -90,11 +91,12 @@ El contrato define las entradas y respuestas. Los módulos se identifican por et
 
 ## 007
 
-[Plan de 007-administration](../../specs/007-administration/plan.md) · 9 operaciones
+[Plan de 007-administration](../../specs/007-administration/plan.md) · 10 operaciones
 
 | Operación | Acceso | Función |
 | --- | --- | --- |
 | `POST /reports` | client | Reportar una cuenta |
+| `GET /admin/session` | admin | Comprobar rol y segundo factor |
 | `GET /admin/stats` | admin | Consultar estadísticas |
 | `GET /admin/users` | admin | Listar cuentas |
 | `POST /admin/users/{userId}/suspend` | admin | Suspender y revocar sesiones |

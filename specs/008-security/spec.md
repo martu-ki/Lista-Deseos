@@ -19,3 +19,10 @@ Activación TOTP, recuperación y alertas.
 | 008-3 | RN-23 y RN-24 al revisar persistencia | verificar Argon2id, secreto cifrado y códigos con hash |
 | 008-4 | RN-25 al alcanzar el umbral | limitar intentos |
 | 008-5 | RN-26 y RN-27 al desactivar | exigir verificación reforzada y notificar el cambio |
+
+## Política de Fase 1
+
+- Cada desafío pertenece al navegador y la cuenta, caduca a los cinco minutos y admite cinco errores. TOTP usa seis dígitos, pasos de 30 segundos y tolerancia de un paso. El último paso aceptado no puede repetirse.
+- En cinco minutos se admiten diez intentos por acción y correo, tres para reenvío y cuarenta por acción y dirección de conexión. Un exceso devuelve 429. Detrás del proxy local se comparte el límite por conexión.
+- Un cliente confirma contraseña y un TOTP nuevo para desactivar. Los administradores no pueden hacerlo. La recuperación requiere contraseña y un código de un solo uso, tras lo cual debe configurarse otro autenticador.
+- El servidor guarda secretos cifrados y resúmenes HMAC de códigos aleatorios. Al cambiar de factor invalida sesiones y notifica por correo. La pérdida de dispositivo y de todos los códigos no tiene vía automática.

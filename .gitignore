@@ -1,4 +1,5 @@
 .env
+.local-mail/
 .env.*
 !.env.example
 node_modules/

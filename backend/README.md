@@ -1,4 +1,4 @@
-# Django · Fase 0
+# Django · Fase 1
 
 [Arranque con Compose](../README.md) · [Arquitectura](../docs/architecture/README.md)
 
@@ -14,4 +14,4 @@ docker compose exec backend ruff format --check
 docker compose exec backend python -m openapi_spec_validator /contracts/openapi.json
 ```
 
-La primera migración reserva accounts.Account con UUID binario antes de desarrollar el registro. Los campos de negocio y permisos se implementarán según 001 y 008. Las pruebas unitarias simulan el cursor para aislar los fallos. La integración usa MySQL desde tests/smoke.sh. Tras modificar pyproject.toml ejecutar uv lock en backend y versionar uv.lock.
+La primera migración reserva accounts.Account con UUID binario antes de desarrollar el registro. La migración 0002 añade correo verificado, rol, plan inicial, sesiones, desafíos, TOTP y códigos de recuperación. La prueba de cuentas requiere una base MySQL de pruebas separada y permisos para crear y eliminar únicamente test_lista_deseos. En Compose consulta el paso de permisos del flujo CI. Las pruebas unitarias simulan el cursor para aislar los fallos. La integración usa MySQL desde tests/smoke.sh. Tras modificar pyproject.toml ejecutar uv lock en backend y versionar uv.lock.

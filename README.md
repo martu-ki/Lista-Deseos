@@ -1,12 +1,12 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 0 · Entorno de desarrollo**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 1 · Portada y autenticación**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
 
-## Inicio rápido · Fase 0
+## Inicio rápido · Fase 1
 
 Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
 
@@ -16,17 +16,28 @@ docker compose config --quiet
 docker compose up --build --wait
 ```
 
-En Linux y macOS usa `cp .env.example .env` en el primer paso. Abre [la interfaz local](http://localhost:8080). La pantalla de diagnóstico consulta Django y debe mostrar **Django y MySQL disponibles**. Comprueba [el proceso](http://localhost:8080/health/live) y [la conexión](http://localhost:8080/health/ready) por separado.
+En Linux y macOS usa `cp .env.example .env` en el primer paso. Abre [la interfaz local](http://localhost:8080). Desde la portada puedes crear una cuenta o iniciar sesión. El [diagnóstico](http://localhost:8080/#diagnostico) sigue disponible. Comprueba [el proceso](http://localhost:8080/health/live) y [la conexión](http://localhost:8080/health/ready) por separado.
 
 | Acción | Comando |
 | --- | --- |
 | Consultar estado | `docker compose ps` |
 | Diagnosticar arranque | `docker compose logs --tail=100 db backend frontend gateway` |
 | Probar interfaz | `docker compose exec frontend npm test` |
-| Probar servidor | `docker compose exec backend pytest -q` |
+| Probar diagnóstico de Django | `docker compose exec backend pytest -q tests/test_health.py` |
 | Detener y conservar datos | `docker compose down` |
 
+Para enviar correo real configura EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL y PUBLIC_ORIGIN en .env. El envío SMTP usa STARTTLS. Reinicia Compose después de cambiar el entorno. Usa una clave DJANGO_SECRET_KEY privada y estable. Con la plantilla de desarrollo se genera una clave en backend/.env.django-key. Si la pierdes, no podrás descifrar los factores existentes. Mantén los mensajes y claves fuera de Git.
+
 Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data. Django aplica migraciones al iniciar. Los cambios de código en backend y frontend/src se recargan automáticamente. Reconstruye al cambiar dependencias.
+
+### Probar el registro y el doble factor
+
+1. Elige **Empezar gratis**, escribe usuario, correo y una contraseña de al menos 12 caracteres. El registro público siempre crea un cliente GRATIS.
+2. En desarrollo los mensajes se guardan en la carpeta `.local-mail` de la raíz del repositorio. Abre el último archivo .log con un editor de texto, copia la URL completa que contiene `/#verify=` y pulsa **Confirmar correo** en el navegador. El enlace dura 24 horas y solo funciona una vez. También puedes solicitar otro desde el inicio de sesión.
+3. Inicia sesión y entra en **Mi cuenta**. Para activar el doble factor confirma la contraseña, escanea el QR con tu autenticador e introduce el código. Guarda los diez códigos de recuperación fuera del equipo. Al cambiar de factor se cierran las sesiones previas. Espera un código nuevo antes de iniciar sesión.
+4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. La gestión de usuarios, las listas y los cobros pertenecen a fases posteriores.
+
+[Flujo de identidad](specs/001-authentication/spec.md) · [Protección de cuentas](specs/008-security/spec.md) · [Pruebas de API](backend/tests/test_accounts.py) · [Pruebas de interfaz](frontend/src/App.test.tsx)
 
 ### Variables de desarrollo
 
@@ -79,9 +90,9 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | --- | --- | --- |
 | [ADR-005](docs/decisions/ADR-005-architecture.md) | React, TypeScript, Vite y React Router. Python 3.13, Django 5.2 LTS y Django REST Framework | [Arquitectura y despliegue](docs/architecture/README.md) |
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
-| [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [58 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
+| [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [60 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. La Fase 0 incluye una migración inicial de cuentas y endpoints operativos. Los 58 contratos de producto corresponden a las siguientes fases.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. La Fase 1 implementa las operaciones de 001 y 008, GET /me, GET /plans y GET /admin/session. Las 60 operaciones del catálogo incluyen las fases futuras.
 
 ### Pantallas y acciones
 

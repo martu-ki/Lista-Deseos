@@ -12,6 +12,16 @@ def required(key):
 
 SECRET_KEY = required("DJANGO_SECRET_KEY")
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
+if DEBUG and SECRET_KEY.startswith("local-only"):
+    from pathlib import Path
+
+    from django.core.management.utils import get_random_secret_key
+
+    development_key = Path(__file__).resolve().parents[1] / ".env.django-key"
+    if not development_key.exists():
+        with development_key.open("x", encoding="utf8") as output:
+            output.write(get_random_secret_key())
+    SECRET_KEY = development_key.read_text(encoding="utf8").strip()
 if not DEBUG and SECRET_KEY.startswith("local-only"):
     raise ImproperlyConfigured("Usa una clave propia fuera de desarrollo")
 ALLOWED_HOSTS = required("DJANGO_ALLOWED_HOSTS").split(",")
@@ -59,3 +69,28 @@ USE_TZ = True
 TIME_ZONE = "UTC"
 LANGUAGE_CODE = "es-cl"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+PUBLIC_ORIGIN = os.getenv("PUBLIC_ORIGIN", "http://localhost:8080").rstrip("/")
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.filebased.EmailBackend")
+EMAIL_FILE_PATH = os.path.abspath(os.getenv("EMAIL_FILE_PATH", "../.local-mail"))
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Lista de Deseos <cuentas@localhost>")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 8
+SESSION_COOKIE_AGE = 12 * 3600
+CSRF_FAILURE_VIEW = "accounts.api.csrf_failure"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation." + name}
+    for name in (
+        "CommonPasswordValidator",
+        "NumericPasswordValidator",
+        "UserAttributeSimilarityValidator",
+    )
+] + [
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
+    }
+]
