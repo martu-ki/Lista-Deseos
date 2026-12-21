@@ -2,7 +2,7 @@
 
 [Índice](../../README.md) · [Especificación](spec.md) · [Plan](plan.md) · [Tareas](tasks.md)
 
-- [ ] Revisar RF-01, RF-06 y documentar los contratos de API.
+- [ ] Revisar RF-01, RF-06 y verificar la cobertura de los contratos de API.
 - [ ] Modelar y migrar los datos de plan, estado, período cubierto y pagos.
 - [ ] Centralizar cuotas y evaluar Mercado Pago mediante un adaptador que descarte confirmaciones duplicadas.
 - [ ] Implementar en React la siguiente funcionalidad: portada, contratación, cancelación y beneficios.
@@ -15,3 +15,5 @@
 - [ ] 006-4 · RN-04 y RN-05 al cancelar con 30 deseos → mantener beneficios hasta vencer, conservar los 30 y bloquear altas por encima del límite.
 - [ ] 006-5 · D-01 al activar PREMIUM → habilitar personalización, recordatorios, eventos e historial.
 - [ ] Adjuntar resultados por caso y revisar la trazabilidad con los ADR.
+
+- [ ] Validar las respuestas y los permisos del módulo [006](../../docs/api/README.md#006) frente a OpenAPI y adjuntar evidencia.

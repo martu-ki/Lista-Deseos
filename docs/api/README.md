@@ -1,0 +1,119 @@
+# Catálogo REST · /api/v1
+
+[OpenAPI 3.1](openapi.json) · [Errores](error-codes.md) · [Autenticación y permisos](../decisions/ADR-007-api-security.md)
+
+El contrato define las entradas y respuestas. Los módulos se identifican por etiqueta. Los métodos de escritura del navegador requieren X-CSRFToken. El evento firmado de pagos es el contrato interno del adaptador y depende de la selección del proveedor.
+
+## 001
+
+[Plan de 001-authentication](../../specs/001-authentication/plan.md) · 7 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `GET /auth/csrf` | public | Obtener protección CSRF |
+| `POST /auth/register` | public | Registrar cliente y enviar verificación |
+| `POST /auth/verify-email` | public | Confirmar correo |
+| `POST /auth/login` | public | Validar contraseña e iniciar sesión o desafío |
+| `GET /sessions` | auth | Consultar sesiones propias |
+| `DELETE /sessions/{sessionId}` | auth | Revocar sesión propia |
+| `POST /auth/logout` | auth | Cerrar sesión actual |
+
+## 002
+
+[Plan de 002-user-profile](../../specs/002-user-profile/plan.md) · 6 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `GET /me` | auth | Consultar perfil propio |
+| `PUT /me` | auth | Sustituir campos editables |
+| `POST /me/password` | auth | Cambiar contraseña y revocar sesiones |
+| `GET /users/{userId}` | client | Consultar perfil filtrado |
+| `PUT /me/birthday-access` | client | Configurar privacidad del cumpleaños |
+| `PUT /me/photo-access` | client | Configurar privacidad de la fotografía |
+
+## 003
+
+[Plan de 003-wish-list](../../specs/003-wish-list/plan.md) · 14 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `GET /lists` | client | Consultar listas propias |
+| `POST /lists` | client | Crear lista propia |
+| `PUT /lists/{listId}` | client | Cambiar lista y destinatarios |
+| `DELETE /lists/{listId}` | client | Eliminar lista propia |
+| `GET /users/{userId}/lists` | client | Consultar listas visibles |
+| `GET /lists/{listId}/wishes` | client | Consultar deseos visibles |
+| `POST /lists/{listId}/wishes` | client | Agregar deseo con control de cuota |
+| `PUT /wishes/{wishId}` | client | Editar deseo propio |
+| `DELETE /wishes/{wishId}` | client | Eliminar deseo propio |
+| `PUT /wishes/{wishId}/fulfillment` | premium | Marcar como cumplido |
+| `GET /me/history` | premium | Consultar historial |
+| `POST /wishes/{wishId}/images` | client | Adjuntar imagen |
+| `GET /images/{imageId}` | client | Leer imagen con permiso vigente |
+| `DELETE /images/{imageId}` | client | Quitar imagen |
+
+## 004
+
+[Plan de 004-contacts](../../specs/004-contacts/plan.md) · 6 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `GET /me/qr` | client | Obtener identificador para QR |
+| `POST /contacts/resolve` | client | Resolver nombre o QR |
+| `GET /contacts` | client | Ver relaciones propias |
+| `POST /contacts` | client | Enviar solicitud |
+| `PATCH /contacts/{relationId}` | client | Aplicar transición autorizada |
+| `POST /blocks` | client | Bloquear sin solicitud previa |
+
+## 005
+
+[Plan de 005-preferences](../../specs/005-preferences/plan.md) · 3 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `GET /me/preferences` | client | Ver preferencias propias |
+| `PUT /me/preferences` | client | Sustituir preferencias y visibilidad |
+| `GET /users/{userId}/preferences` | client | Consultar preferencias filtradas |
+
+## 006
+
+[Plan de 006-subscriptions](../../specs/006-subscriptions/plan.md) · 6 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `GET /plans` | public | Comparar planes |
+| `GET /me/subscription` | client | Ver suscripción |
+| `POST /checkouts` | client | Iniciar pago |
+| `POST /me/subscription/cancel` | client | Cancelar renovación |
+| `POST /payments/events` | signed | Recibir evento del adaptador de pago |
+| `PUT /me/options` | premium | Configurar tema y recordatorios |
+
+## 007
+
+[Plan de 007-administration](../../specs/007-administration/plan.md) · 9 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `POST /reports` | client | Reportar una cuenta |
+| `GET /admin/stats` | admin | Consultar estadísticas |
+| `GET /admin/users` | admin | Listar cuentas |
+| `POST /admin/users/{userId}/suspend` | admin | Suspender y revocar sesiones |
+| `POST /admin/users/{userId}/reactivate` | admin | Reactivar cuenta |
+| `GET /admin/users/{userId}/subscription` | admin | Consultar estado del plan |
+| `GET /admin/reports` | admin | Consultar reportes |
+| `PATCH /admin/reports/{reportId}` | admin | Gestionar reporte |
+| `GET /admin/audit` | admin | Consultar auditoría |
+
+## 008
+
+[Plan de 008-security](../../specs/008-security/plan.md) · 7 operaciones
+
+| Operación | Acceso | Función |
+| --- | --- | --- |
+| `POST /auth/totp/verify` | public | Completar desafío TOTP |
+| `POST /auth/totp/enroll` | public | Preparar TOTP con desafío de alta |
+| `POST /auth/totp/confirm` | public | Confirmar alta y entregar diez códigos una sola vez |
+| `POST /auth/recover` | public | Consumir código y exigir nuevo enrolamiento |
+| `POST /me/totp/start` | auth | Reautenticar titular para activar TOTP |
+| `POST /me/totp/disable` | client | Desactivar con desafío de reautenticación y TOTP |
+| `POST /me/reauth` | auth | Crear desafío de reautenticación del titular |

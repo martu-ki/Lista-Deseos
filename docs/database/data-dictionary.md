@@ -1,0 +1,36 @@
+# Diccionario de datos · MySQL 8.4
+
+[Modelo y restricciones](er-model.md) · [Contrato](../api/openapi.json)
+
+Cada tabla incluye id (PK, UUID en BINARY(16)) y created_at (DATETIME(6) UTC). La API serializa UUID como texto. En el diccionario, ! indica UNIQUE, ? admite NULL y → identifica una FK a id. Las demás columnas son obligatorias. Las referencias a cuenta tienen nombres de rol cuando intervienen varias personas.
+
+| Tabla | Campos de negocio y referencias |
+| --- | --- |
+| account | `username!`, `email!`, `password_hash`, `role`, `status`, `verified_at?`, `qr_token!` |
+| profile | `account_id!` → account, `display_name`, `phone?`, `birthday?`, `photo?`, `photo_policy!` → policy, `birthday_policy!` → policy, `theme`, `reminders` |
+| session | `account_id` → account, `digest!`, `expires_at`, `revoked_at?` |
+| challenge | `account_id` → account, `purpose`, `expires_at`, `consumed_at?`, `attempts` |
+| totp | `account_id!` → account, `encrypted_secret`, `confirmed_at?`, `last_step?` |
+| recovery_code | `account_id` → account, `code_hash`, `consumed_at?` |
+| relation | `low_id` → account, `high_id` → account, `sender_id` → account, `state` |
+| block | `blocker_id` → account, `blocked_id` → account |
+| policy | `owner_id` → account, `visibility` |
+| recipient | `policy_id` → policy, `relation_id` → relation |
+| preference | `account_id` → account, `policy_id!` → policy, `kind`, `value` |
+| wishlist | `account_id` → account, `policy_id!` → policy, `title`, `event_date?` |
+| wish | `wishlist_id` → wishlist, `title`, `link?`, `fulfilled_at?` |
+| image | `wish_id` → wish, `object_key!`, `position` |
+| plan | `code!`, `monthly_clp`, `annual_clp`, `list_limit?`, `wish_limit?`, `contact_limit?`, `image_limit` |
+| subscription | `account_id!` → account, `plan_id` → plan, `state`, `covered_until?`, `provider_ref?` |
+| checkout | `account_id` → account, `idem_key`, `interval_code`, `amount_clp`, `external_ref?`, `settled_at?` |
+| payment_event | `checkout_id` → checkout, `provider`, `event_ref`, `payment_ref`, `state`, `processed_at?` |
+| report | `reporter_id` → account, `subject_id` → account, `reason`, `status` |
+| audit | `actor_id?` → account, `action`, `target`, `request_id` |
+| outbox | `account_id` → account, `kind`, `payload`, `dedup_key!`, `sent_at?` |
+
+
+## Tipos y mapeo
+
+Las FK comparten el tipo BINARY(16) de la PK. Los campos username, email, password_hash y qr_token usan VARCHAR(50), VARCHAR(254), VARCHAR(255) y VARCHAR(128). Para listas y deseos usar títulos de hasta 150 y 200 caracteres respectivamente y enlaces de hasta 2048. Usar tipos y restricciones de integridad del modelo al preparar las migraciones.
+
+La API expone fulfilled según la presencia de fulfilled_at. El servicio resuelve los identificadores de cuentas de recipients a relaciones aceptadas. Las imágenes se exponen por UUID sin revelar object_key. Los campos de autenticación y referencias internas del proveedor nunca forman parte del perfil público.

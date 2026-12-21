@@ -2,7 +2,7 @@
 
 [Índice](../../README.md) · [Especificación](spec.md) · [Plan](plan.md) · [Tareas](tasks.md)
 
-- [ ] Revisar SEG-01 a SEG-04, RF-03, RF-05 y documentar los contratos de API.
+- [ ] Revisar SEG-01 a SEG-04, RF-03, RF-05 y verificar la cobertura de los contratos de API.
 - [ ] Modelar y migrar los datos de secretos, hashes, intentos y eventos.
 - [ ] Integrar con 001 y precisar umbrales y verificación reforzada antes de implementar.
 - [ ] Implementar en React la siguiente funcionalidad: activación totp, recuperación y alertas.
@@ -15,3 +15,5 @@
 - [ ] 008-4 · RN-25 al alcanzar el umbral → limitar intentos.
 - [ ] 008-5 · RN-26 y RN-27 al desactivar → exigir verificación reforzada y notificar el cambio.
 - [ ] Adjuntar resultados por caso y revisar la trazabilidad con los ADR.
+
+- [ ] Validar las respuestas y los permisos del módulo [008](../../docs/api/README.md#008) frente a OpenAPI y adjuntar evidencia.

@@ -1,6 +1,6 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Cuatro decisiones aprobadas · Implementación pendiente**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Implementación pendiente**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
@@ -41,13 +41,17 @@ Cada fila identifica un requisito y un escenario de prueba. La última columna i
 | SEG-03 | RF-03 | Cuando la cuenta requiere segundo factor, introducir solo la contraseña correcta no da acceso. El acceso se concede al validar también el segundo factor. |
 | SEG-04 | RF-11 | Si se reutiliza la sesión cerrada para solicitar el perfil al servidor, la petición se rechaza. |
 
-## Diseño técnico previsto
+## Arquitectura técnica aprobada
 
-| Componente | Responsabilidad |
-| --- | --- |
-| React | Mostrar las pantallas y recoger las acciones del usuario. |
-| Backend en Python | Autenticar las cuentas, comprobar permisos en cada operación y aplicar las reglas de negocio. |
-| MySQL | Conservar cuentas, roles, planes, perfiles, deseos, preferencias y relaciones entre contactos. |
+La versión 1.0 usa un **monolito modular**. El navegador y la API comparten origen. Los ocho módulos de Django usan la misma base de datos para comprobar permisos y cuotas dentro de cada transacción.
+
+| Decisión | Alcance | Documentación |
+| --- | --- | --- |
+| [ADR-005](docs/decisions/ADR-005-architecture.md) | React, TypeScript, Vite y React Router. Python 3.13, Django 5.2 LTS y Django REST Framework | [Arquitectura y despliegue](docs/architecture/README.md) |
+| [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
+| [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [58 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
+
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. Aún no hay servicios desplegados ni migraciones en este repositorio.
 
 ### Pantallas y acciones
 
@@ -62,7 +66,7 @@ Cada fila identifica un requisito y un escenario de prueba. La última columna i
 | `friends_list` | Vinculación y consulta de contactos | RF-08 a RF-10 |
 | `logout` | Cierre de sesión | RF-11 |
 
-## Decisiones aprobadas
+## Decisiones de producto aprobadas
 
 | Registro de decisión | Acuerdo | Reglas | Caso clave |
 | --- | --- | --- | --- |
@@ -75,7 +79,7 @@ PREMIUM cuesta **$1.990 CLP al mes o $19.900 CLP al año**. GRATIS permite una l
 
 ## Documentación SDD
 
-Cada especificación define el comportamiento esperado. Los planes técnicos son propuestas y las tareas indican el trabajo pendiente.
+Cada especificación define el comportamiento esperado. Los planes aplican las decisiones aprobadas. Las tareas y las pruebas permanecen pendientes hasta contar con evidencia.
 
 | Especificación | Requisitos | Implementación |
 | --- | --- | --- |

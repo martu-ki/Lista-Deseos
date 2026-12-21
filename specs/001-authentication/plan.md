@@ -1,8 +1,16 @@
-# 001 · Autenticación · Plan técnico propuesto
+# 001 · Autenticación · Plan técnico
 
 [Índice](../../README.md) · [Especificación](spec.md) · [Plan](plan.md) · [Tareas](tasks.md)
 
-1. **MySQL** — Definir el modelo y las restricciones para estos datos: cuenta, correo verificado, rol y sesiones.
-2. **Python** — Validar estado y credenciales antes del desafío de 008. Especificar entradas, permisos y respuestas de error antes de exponer las operaciones.
+1. **MySQL** — Aplicar el modelo y sus restricciones a estos datos: cuenta, correo verificado, rol y sesiones.
+2. **Python** — Validar estado y credenciales antes del desafío de 008. Verificar entradas, permisos y errores según OpenAPI.
 3. **React** — Registro, login y cierre de sesiones. Mostrar estados de carga, confirmación y error.
 4. **Verificación** — Ejecutar los casos 001-1 a 001-3 en integración y comprobar que la interfaz refleja la respuesta del servidor.
+
+## Trazabilidad técnica
+
+[Arquitectura](../../docs/architecture/README.md) · [Operaciones 001](../../docs/api/README.md#001) · [OpenAPI](../../docs/api/openapi.json)
+
+**Tablas principales** — account, profile, session, challenge, subscription. Consultar el [modelo de datos](../../docs/database/er-model.md) y el [diccionario](../../docs/database/data-dictionary.md).
+
+Vincular cada caso de aceptación con el operationId y la prueba correspondiente. Comprobar la respuesta y los cambios persistidos antes de cerrar la tarea.
