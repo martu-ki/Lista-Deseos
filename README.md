@@ -1,10 +1,40 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Implementación pendiente**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 0 · Entorno de desarrollo**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
+
+## Inicio rápido · Fase 0
+
+Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
+
+```powershell
+Copy-Item .env.example .env
+docker compose config --quiet
+docker compose up --build --wait
+```
+
+En Linux y macOS usa `cp .env.example .env` en el primer paso. Abre [la interfaz local](http://localhost:8080). La pantalla de diagnóstico consulta Django y debe mostrar **Django y MySQL disponibles**. Comprueba [el proceso](http://localhost:8080/health/live) y [la conexión](http://localhost:8080/health/ready) por separado.
+
+| Acción | Comando |
+| --- | --- |
+| Consultar estado | `docker compose ps` |
+| Diagnosticar arranque | `docker compose logs --tail=100 db backend frontend gateway` |
+| Probar interfaz | `docker compose exec frontend npm test` |
+| Probar servidor | `docker compose exec backend pytest -q` |
+| Detener y conservar datos | `docker compose down` |
+
+Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data. Django aplica migraciones al iniciar. Los cambios de código en backend y frontend/src se recargan automáticamente. Reconstruye al cambiar dependencias.
+
+### Variables de desarrollo
+
+- [Plantilla](.env.example) con valores públicos de prueba. .env se excluye de Git. Sustituye los valores por secretos propios para cualquier entorno compartido. Esta configuración HTTP con depuración es solo local.
+- DJANGO_SECRET_KEY, DJANGO_DEBUG y DJANGO_ALLOWED_HOSTS controlan la clave, la depuración y los nombres aceptados. MYSQL_DATABASE, MYSQL_USER y MYSQL_PASSWORD configuran el acceso de Django al servicio db. MYSQL_ROOT_PASSWORD solo llega al contenedor MySQL.
+- MySQL lee las credenciales de inicialización al crear el volumen. Cambiar el archivo después requiere sincronizar las credenciales en la base existente. No elimines el volumen si quieres conservar los datos.
+
+[Especificación 000](specs/000-foundation/spec.md) · [Plan](specs/000-foundation/plan.md) · [Evidencia y tareas](specs/000-foundation/tasks.md) · [Integración continua](.github/workflows/ci.yml)
 
 ## Alcance y actores
 
@@ -51,7 +81,7 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
 | [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [58 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. Aún no hay servicios desplegados ni migraciones en este repositorio.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. La Fase 0 incluye una migración inicial de cuentas y endpoints operativos. Los 58 contratos de producto corresponden a las siguientes fases.
 
 ### Pantallas y acciones
 

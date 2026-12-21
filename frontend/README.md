@@ -1,3 +1,13 @@
-# Frontend · React
+# React · Fase 0
 
-Directorio reservado para la implementación. Consultar la [arquitectura](../docs/architecture/README.md) y los [planes por módulo](../README.md).
+[Arranque con Compose](../README.md) · [Arquitectura](../docs/architecture/README.md)
+
+React Router monta la pantalla de disponibilidad. Vite sirve TypeScript y Tailwind CSS. Nginx enruta las consultas de salud al backend en el mismo origen. Mantener las credenciales fuera del navegador.
+
+```sh
+docker compose exec frontend npm run lint
+docker compose exec frontend npm test
+docker compose exec frontend npm run build
+```
+
+Para actualizar dependencias, usar Node 24 y npm desde frontend y versionar package-lock.json. La imagen ejecuta npm ci.

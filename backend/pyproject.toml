@@ -1,0 +1,24 @@
+[project]
+name = "lista-deseos"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "Django>=5.2,<5.3",
+  "djangorestframework>=3.16,<4",
+  "drf-spectacular>=0.28,<1",
+  "mysqlclient>=2.2.7,<3",
+  "argon2-cffi>=23",
+  "gunicorn>=23",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-django>=4.10", "ruff>=0.11", "openapi-spec-validator>=0.7,<1"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migrations"]

@@ -1,0 +1,45 @@
+name: Fase 0
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configurar el entorno efímero
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 200
+      - name: Verificar React
+        run: |
+          docker compose exec -T frontend npm run lint
+          docker compose exec -T frontend npm test
+          docker compose exec -T frontend npm run build
+      - name: Verificar Django y OpenAPI
+        run: |
+          docker compose exec -T backend ruff check
+          docker compose exec -T backend ruff format --check
+          docker compose exec -T backend python manage.py check
+          docker compose exec -T backend python manage.py makemigrations --check --dry-run
+          docker compose exec -T backend python manage.py migrate --check
+          docker compose exec -T backend pytest -q
+          docker compose exec -T backend python -m openapi_spec_validator /contracts/openapi.json
+      - name: Comprobar acceso, caída y recuperación de MySQL
+        run: bash tests/smoke.sh
+      - name: Diagnóstico
+        if: failure()
+        run: docker compose logs --tail=100
+      - name: Retirar contenedores del runner
+        if: always()
+        run: docker compose down --volumes
