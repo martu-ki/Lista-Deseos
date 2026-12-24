@@ -208,12 +208,13 @@
   }
   .profile aside h3,
   .profile aside p,
-  .profile .eyebrow {
+  .profile aside .eyebrow {
     display: none;
   }
   .profile nav {
     display: flex;
     justify-content: space-around;
+    flex-wrap: wrap;
     border-bottom: 1px solid var(--line);
     margin: 0 0 24px;
     padding-bottom: 14px;

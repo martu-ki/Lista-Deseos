@@ -154,7 +154,7 @@ export function Lists({ contacts, onExpired }: Props) {
       )}
       {limits && (
         <>
-          <div className="wishbar">
+          <div className="wishbar" hidden={!lists.length}>
             {lists.length > 0 && (
               <select
                 aria-label="Lista activa"
@@ -174,7 +174,7 @@ export function Lists({ contacts, onExpired }: Props) {
                 )}
               </select>
             )}
-            {!listFull && (
+            {lists.length > 0 && !listFull && !editor && (
               <button
                 className="text-action"
                 onClick={() => open({ kind: "list" })}

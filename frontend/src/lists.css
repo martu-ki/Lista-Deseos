@@ -111,3 +111,6 @@
 .wishboard .wish h3 {
   font: 24px Georgia;
 }
+.wishboard .wishbar[hidden] {
+  display: none;
+}
