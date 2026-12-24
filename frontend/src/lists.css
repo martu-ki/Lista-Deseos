@@ -1,0 +1,113 @@
+.wishboard .wishbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.wishboard .pane {
+  overflow-wrap: anywhere;
+}
+.wishboard select {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.wishbar select {
+  flex: 1;
+  min-width: min(190px, 100%);
+}
+.wishboard form select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.wishboard .tools .btn {
+  margin: 0;
+}
+.wishboard .summary-list,
+.wishboard .welcome {
+  background: linear-gradient(120deg, #fff, #fae7db);
+}
+.wishboard .summary-list h3,
+.wishboard .welcome h3 {
+  font: 30px Georgia;
+  margin: 12px 0;
+}
+.wishboard .summary-list small,
+.wishboard .summary-list [role="status"] {
+  display: block;
+  margin-top: 18px;
+}
+.wishboard .welcome svg,
+.wishboard .wishbar span,
+.wishboard [role="alert"] {
+  color: var(--accent);
+}
+.wishboard .gallery {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.wishboard .gallery div,
+.wishboard .gallery label {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  margin: 0;
+}
+.wishboard .gallery label {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--accent);
+  border: 1px dashed;
+  border-radius: 16px;
+}
+.wishboard .gallery input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.wishboard .gallery label:focus-within {
+  outline: 2px solid;
+}
+.wishboard .gallery img {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+}
+.wishboard .gallery button {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: white;
+  border-radius: 50%;
+  padding: 7px;
+}
+.wishboard .audience input {
+  width: auto;
+}
+.wishboard .wish > a {
+  display: inline-block;
+  margin-top: 10px;
+}
+.wishboard .wish .tools {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.wishboard .wish h3 {
+  font: 24px Georgia;
+}

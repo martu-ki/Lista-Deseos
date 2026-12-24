@@ -1,12 +1,12 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 3 · Planes y suscripciones**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 4 · Listas de deseos**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
 
-## Inicio rápido · Fase 3
+## Inicio rápido · Fase 4
 
 Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
 
@@ -35,9 +35,17 @@ Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data
 1. Elige **Empezar gratis**, escribe usuario, correo y una contraseña de al menos 12 caracteres. El registro público siempre crea un cliente GRATIS.
 2. En desarrollo los mensajes se guardan en la carpeta `.local-mail` de la raíz del repositorio. Abre el último archivo .log con un editor de texto, copia la URL completa que contiene `/#verify=` y pulsa **Confirmar correo** en el navegador. El enlace dura 24 horas y solo funciona una vez. También puedes solicitar otro desde el inicio de sesión.
 3. Inicia sesión y entra en **Mi cuenta → Seguridad**. Para activar el doble factor confirma la contraseña, escanea el QR con tu autenticador e introduce el código. Guarda los diez códigos de recuperación fuera del equipo. Al cambiar de factor se cierran las sesiones previas. Espera un código nuevo antes de iniciar sesión.
-4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. La gestión de usuarios, las listas y los cobros pertenecen a fases posteriores.
+4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. La gestión administrativa de usuarios y los cobros pertenecen a fases posteriores.
 
 [Flujo de identidad](specs/001-authentication/spec.md) · [Protección de cuentas](specs/008-security/spec.md) · [Pruebas de API](backend/tests/test_accounts.py) · [Pruebas de interfaz](frontend/src/App.test.tsx)
+
+### Mis listas · Fase 4
+
+Inicia sesión como cliente y abre [Mis listas](http://localhost:8080/#listas) en Mi cuenta. Crea una lista y revisa quién podrá verla. **Mis contactos** es la opción inicial de ADR-003. Puedes cambiarla a **Solo yo** o elegir contactos aceptados.
+
+Añade un deseo, escribe su nombre y, si quieres, pega un enlace HTTPS. Tras guardarlo puedes adjuntar fotos JPG, PNG o WebP de hasta 5 MB. Al borrar una lista se eliminan también sus deseos y fotos. Si alcanzas el límite, puedes revisar tu plan o quitar un elemento.
+
+Con PREMIUM puedes poner fecha a un evento y marcar deseos como cumplidos. El historial del selector reúne los cumplidos que conservas en tus listas. Marcar un deseo como cumplido mantiene su espacio en la lista. La interfaz para buscar y vincular contactos pertenece al módulo 004.
 
 ### Planes y suscripciones · Fase 3
 
@@ -118,7 +126,7 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
 | [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [64 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002 y 008 y GET /admin/session se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006 y las altas de listas, deseos e imágenes de 003. Las 64 operaciones del catálogo incluyen las fases futuras.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002 y 008 y GET /admin/session se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006 y las 14 operaciones de 003. Las 64 operaciones del catálogo incluyen las fases futuras.
 
 ### Pantallas y acciones
 

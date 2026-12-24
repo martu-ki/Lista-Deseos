@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  Gift,
   Camera,
   Crown,
   Check,
@@ -14,6 +15,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { api, ApiError, type User, type Access } from "./api";
+import { Lists } from "./Lists";
 import { MyPlan } from "./Plans";
 import { Brand } from "./Home";
 import "./profile.css";
@@ -30,6 +32,7 @@ type Contact = { id: string; username: string };
 type Run = (task: () => Promise<void>, message?: string) => void;
 const tabs = [
   ["cuenta", "Perfil personal", UserRound],
+  ["listas", "Mis listas", Gift],
   ["privacidad", "Privacidad", Eye],
   ["seguridad", "Seguridad", ShieldCheck],
   ["suscripcion", "Mi plan", Crown],
@@ -316,7 +319,7 @@ export function Profile({
     let active = true;
     say("");
     fail("");
-    if (screen === "privacidad" && user.role === "CLIENT")
+    if (["listas", "privacidad"].includes(screen) && user.role === "CLIENT")
       api<{ items: Contact[] }>("me/audience")
         .then((r) => {
           if (active) setContacts(r.items);
@@ -386,7 +389,7 @@ export function Profile({
             {tabs
               .filter(
                 ([hash]) =>
-                  !["privacidad", "suscripcion"].includes(hash) ||
+                  !["listas", "privacidad", "suscripcion"].includes(hash) ||
                   user.role === "CLIENT",
               )
               .map(([hash, label, Icon]) => (
@@ -408,6 +411,9 @@ export function Profile({
             {error && <p role="alert">{error}</p>}
           </div>
           <fieldset key={screen} disabled={busy}>
+            {screen === "listas" && (
+              <Lists contacts={contacts} onExpired={onExpired} />
+            )}
             {screen === "suscripcion" && <MyPlan onExpired={onExpired} />}
             {screen === "cuenta" && (
               <>

@@ -120,8 +120,11 @@ def dispatch(request, route, data, sid):
     user = current(request)
     if route in ("me/subscription", "me/subscription/cancel", "checkouts"):
         return billing.dispatch(request, user, route, data)
-    if route.startswith(("lists", "wishes/")):
-        return wish_api.create(request, user, route, data, sid)
+    if route.startswith(("lists", "wishes/", "images/")) or route in (
+        "me/history",
+        "users/<uuid:sid>/lists",
+    ):
+        return wish_api.dispatch(request, user, route, data, sid)
     if route.startswith(("me", "users/")):
         return profiles.dispatch(request, user, route, data, sid)
     if route == "admin/session":
@@ -175,7 +178,7 @@ def endpoint(request, route, method, sid=None):
             return error(result)
         if result is None:
             return HttpResponse(status=204)
-        created = route in (
+        created = request.method == "POST" and route in (
             "checkouts",
             "lists",
             "lists/<uuid:sid>/wishes",
@@ -193,11 +196,14 @@ def endpoint(request, route, method, sid=None):
 urlpatterns = [
     path(route, endpoint, {"route": route, "method": method})
     for method, routes in {
-        "GET": "auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
+        "GET": "me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
         "GET|PUT": "me",
-        "PUT": "me/photo-access me/birthday-access",
+        "PUT": "wishes/<uuid:sid>/fulfillment me/photo-access me/birthday-access",
         "POST|DELETE": "me/photo",
-        "POST": "checkouts me/subscription/cancel lists lists/<uuid:sid>/wishes wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
+        "POST": "checkouts me/subscription/cancel wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
+        "GET|POST": "lists lists/<uuid:sid>/wishes",
+        "PUT|DELETE": "lists/<uuid:sid> wishes/<uuid:sid>",
+        "GET|DELETE": "images/<uuid:sid>",
         "DELETE": "sessions/<uuid:sid>",
     }.items()
     for route in routes.split()

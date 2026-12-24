@@ -47,7 +47,7 @@ def contacts(owner):
 def access(profile, field, owner):
     if not profile:
         return {"visibility": DEFAULTS[field], "recipients": []}
-    policy = getattr(profile, field + "_policy")
+    policy = profile.policy if field == "list" else getattr(profile, field + "_policy")
     ids = []
     if policy.visibility == "SELECTED_CONTACTS":
         ids = [str(r.other(owner).pk) for r in contacts(owner).filter(policy=policy)]
@@ -59,7 +59,7 @@ def access(profile, field, owner):
 def visible(profile, field, viewer):
     if viewer.pk == profile.account_id:
         return True
-    policy = getattr(profile, field + "_policy")
+    policy = profile.policy if field == "list" else getattr(profile, field + "_policy")
     if policy.owner_id != profile.account_id or policy.visibility == "PRIVATE":
         return False
     pair = contacts(profile.account).filter(Q(low=viewer) | Q(high=viewer))

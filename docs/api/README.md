@@ -38,6 +38,8 @@ El contrato define las entradas y respuestas. Los módulos se identifican por et
 
 ## 003
 
+Las lecturas de listas compartidas omiten los identificadores de destinatarios y comprueban el vínculo y los bloqueos en cada consulta. Los deseos incluyen un arreglo de UUID de imágenes. GET /images/{imageId} exige sesión y devuelve JPEG sin almacenamiento en caché. PUT /wishes/{wishId}/fulfillment es idempotente y no requiere cuerpo.
+
 [Plan de 003-wish-list](../../specs/003-wish-list/plan.md) · 14 operaciones
 
 | Operación | Acceso | Función |
