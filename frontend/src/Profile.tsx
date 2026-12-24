@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { api, ApiError, type User, type Access } from "./api";
+import { Contacts } from "./Contacts";
 import { Lists } from "./Lists";
 import { MyPlan } from "./Plans";
 import { Brand } from "./Home";
@@ -33,6 +34,7 @@ type Run = (task: () => Promise<void>, message?: string) => void;
 const tabs = [
   ["cuenta", "Perfil personal", UserRound],
   ["listas", "Mis listas", Gift],
+  ["contactos", "Contactos", UsersRound],
   ["privacidad", "Privacidad", Eye],
   ["seguridad", "Seguridad", ShieldCheck],
   ["suscripcion", "Mi plan", Crown],
@@ -389,8 +391,12 @@ export function Profile({
             {tabs
               .filter(
                 ([hash]) =>
-                  !["listas", "privacidad", "suscripcion"].includes(hash) ||
-                  user.role === "CLIENT",
+                  ![
+                    "contactos",
+                    "listas",
+                    "privacidad",
+                    "suscripcion",
+                  ].includes(hash) || user.role === "CLIENT",
               )
               .map(([hash, label, Icon]) => (
                 <a
@@ -411,6 +417,9 @@ export function Profile({
             {error && <p role="alert">{error}</p>}
           </div>
           <fieldset key={screen} disabled={busy}>
+            {screen === "contactos" && (
+              <Contacts user={user} onExpired={onExpired} />
+            )}
             {screen === "listas" && (
               <Lists contacts={contacts} onExpired={onExpired} />
             )}

@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from subscriptions import api as billing
 from wishes import api as wish_api
 
-from . import profiles
+from . import contacts, profiles
 from .models import Account, Factor, LoginSession
 from .security import Problem, authenticate_session, challenge, current, limit, mail, second_factor
 
@@ -118,6 +118,8 @@ def dispatch(request, route, data, sid):
     if route.startswith("auth/totp/") or route in ("auth/recover", "me/totp/disable"):
         return second_factor(request, data, route.split("/")[-1])
     user = current(request)
+    if route.startswith("contacts") or route in ("me/qr", "blocks"):
+        return contacts.dispatch(request, user, route, data, sid)
     if route in ("me/subscription", "me/subscription/cancel", "checkouts"):
         return billing.dispatch(request, user, route, data)
     if route.startswith(("lists", "wishes/", "images/")) or route in (
@@ -161,7 +163,7 @@ def endpoint(request, route, method, sid=None):
         return error(Problem("Método no permitido.", 405))
     try:
         data = {}
-        if request.method in ("POST", "PUT") and route not in (
+        if request.method in ("POST", "PUT", "PATCH") and route not in (
             "me/photo",
             "wishes/<uuid:sid>/images",
         ):
@@ -179,6 +181,7 @@ def endpoint(request, route, method, sid=None):
         if result is None:
             return HttpResponse(status=204)
         created = request.method == "POST" and route in (
+            "contacts",
             "checkouts",
             "lists",
             "lists/<uuid:sid>/wishes",
@@ -196,12 +199,13 @@ def endpoint(request, route, method, sid=None):
 urlpatterns = [
     path(route, endpoint, {"route": route, "method": method})
     for method, routes in {
-        "GET": "me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
+        "PATCH": "contacts/<uuid:sid>",
+        "GET": "me/qr me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
         "GET|PUT": "me",
         "PUT": "wishes/<uuid:sid>/fulfillment me/photo-access me/birthday-access",
         "POST|DELETE": "me/photo",
-        "POST": "checkouts me/subscription/cancel wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
-        "GET|POST": "lists lists/<uuid:sid>/wishes",
+        "POST": "contacts/resolve blocks checkouts me/subscription/cancel wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
+        "GET|POST": "contacts lists lists/<uuid:sid>/wishes",
         "PUT|DELETE": "lists/<uuid:sid> wishes/<uuid:sid>",
         "GET|DELETE": "images/<uuid:sid>",
         "DELETE": "sessions/<uuid:sid>",

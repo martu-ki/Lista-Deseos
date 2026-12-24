@@ -15,3 +15,14 @@ HTTP 200 con representación, 201 al crear recursos indicados, 204 sin cuerpo. 4
 | 409 | LIST_LIMIT_REACHED, WISH_LIMIT_REACHED, CONTACT_LIMIT_REACHED, IMAGE_LIMIT_REACHED | Conservar el contenido. Revisar el uso del recurso que alcanzó su límite. |
 | 403 | PREMIUM_REQUIRED | Se necesita cobertura PREMIUM para la función solicitada. |
 | 409 | KEY_CONFLICT, PENDING_ORDER, ALREADY_ACTIVE, NO_RENEWAL | Actualizar el estado de la suscripción antes de decidir la siguiente acción. |
+
+## Contactos
+
+| HTTP | Código | Tratamiento |
+| --- | --- | --- |
+| 400 | INVALID | Comprobar el identificador, la acción o un intento de agregarse a sí mismo. |
+| 403 | FORBIDDEN | Respetar el rol del usuario y la dirección de la solicitud. |
+| 404 | NOT_FOUND | Cuenta, QR o vínculo no disponible. Se utiliza también ante bloqueos para preservar la privacidad. |
+| 409 | RELATION_CONFLICT | Actualizar los contactos. La solicitud ya existe o su estado cambió. |
+| 409 | CONTACT_LIMIT_REACHED | La solicitud sigue pendiente. Revisar el cupo antes de volver a aceptar. |
+| 429 | THROTTLED | Esperar antes de realizar más búsquedas. |

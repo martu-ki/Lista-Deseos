@@ -1,0 +1,150 @@
+.contacts-panel .find-contact {
+  background: linear-gradient(125deg, #fff, #fff2e9);
+}
+.contacts-panel .contact-tabs,
+.contacts-panel .contact-line,
+.contacts-panel .people-head,
+.contacts-panel .identity,
+.contacts-panel .people-head h3,
+.contacts-panel .own-code,
+.contacts-panel form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.contacts-panel .people-head,
+.contacts-panel .contact-line {
+  justify-content: space-between;
+}
+.contacts-panel .contact-line {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 4px;
+  margin-top: 14px;
+}
+.contacts-panel .contact-tabs {
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.contacts-panel .relations .contact-tabs {
+  margin-top: 20px;
+}
+.contacts-panel .contact-tabs button,
+.contacts-panel .shared-lists button {
+  padding: 10px 12px;
+  gap: 6px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.contacts-panel [aria-pressed="true"] {
+  background: #f8e4da;
+  color: #952e2a;
+}
+.contacts-panel .contact-tabs span {
+  font-size: 12px;
+}
+.contacts-panel form {
+  align-items: end;
+}
+.contacts-panel form label {
+  margin: 0;
+  flex: 1 1 200px;
+}
+.contacts-panel form .btn,
+.contacts-panel .contact-line .tools {
+  margin: 0;
+}
+.contacts-panel .identity > span {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  width: 48px;
+  border-radius: 50%;
+  background: #f9dfca;
+  color: var(--accent);
+  font: 24px Georgia;
+}
+.contacts-panel .identity > div,
+.contacts-panel .own-code > div {
+  flex: 1;
+  min-width: 0;
+}
+.contacts-panel .identity,
+.contacts-panel .shared-lists {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.contacts-panel .identity h3 {
+  font: 21px Georgia;
+}
+.contacts-panel .own-code canvas,
+.contacts-panel video {
+  border-radius: 16px;
+  max-width: 100%;
+  height: auto !important;
+}
+.contacts-panel .own-code > div {
+  min-width: min(100%, 190px);
+}
+.contacts-panel .own-code button {
+  margin-top: 18px;
+}
+.contacts-panel .reader video {
+  display: block;
+  max-height: 320px;
+  margin: 16px auto;
+}
+.contacts-panel .qr-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  position: relative;
+  margin: 0;
+}
+.contacts-panel .qr-file input {
+  opacity: 0;
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.contacts-panel .qr-file:focus-within {
+  outline: 2px solid;
+}
+.contacts-panel .shared-lists {
+  margin-top: 16px;
+  background: #fffbf7;
+  padding: 14px;
+  border-radius: 16px;
+}
+.contacts-panel .shared-lists button {
+  display: inline-block;
+  max-width: 100%;
+}
+.contacts-panel .shared-lists div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.contacts-panel .shared-lists img {
+  width: 80px;
+  border-radius: 12px;
+}
+.contacts-panel [role="alert"],
+.contacts-panel .shared-lists a {
+  color: var(--accent);
+}
+@media (max-width: 520px) {
+  .profile .contacts-panel .contact-tabs button {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  .contacts-panel .contact-line .tools {
+    gap: 13px;
+  }
+}

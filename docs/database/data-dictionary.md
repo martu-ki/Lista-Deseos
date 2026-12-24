@@ -6,7 +6,7 @@ Cada tabla incluye id (PK, UUID en BINARY(16)) y created_at (DATETIME(6) UTC). L
 
 | Tabla | Campos de negocio y referencias |
 | --- | --- |
-| account | `username!`, `email!`, `password_hash`, `role`, `status`, `verified_at?`, `qr_token!` |
+| account | `username!`, `email!`, `password_hash`, `role`, `status`, `verified_at?` |
 | profile | `account_id!` → account, `display_name`, `phone?`, `birthday?`, `photo?`, `photo_policy!` → policy, `birthday_policy!` → policy, `theme`, `reminders` |
 | session | `account_id` → account, `digest!`, `expires_at`, `revoked_at?` |
 | challenge | `account_id` → account, `purpose`, `expires_at`, `consumed_at?`, `attempts` |
@@ -31,7 +31,7 @@ Cada tabla incluye id (PK, UUID en BINARY(16)) y created_at (DATETIME(6) UTC). L
 
 ## Tipos y mapeo
 
-Las FK comparten el tipo BINARY(16) de la PK. Los campos username, email, password_hash y qr_token usan VARCHAR(50), VARCHAR(254), VARCHAR(255) y VARCHAR(128). Para listas y deseos usar títulos de hasta 150 y 200 caracteres respectivamente y enlaces de hasta 2048. Usar tipos y restricciones de integridad del modelo al preparar las migraciones.
+Las FK comparten el tipo BINARY(16) de la PK. Los campos username, email y password_hash usan VARCHAR(50), VARCHAR(254) y VARCHAR(255). El campo de API qr_token se deriva del UUID aleatorio de la cuenta mediante una firma de Django exclusiva para descubrimiento. Se recalcula al consultar. Una rotación de la clave de firma puede invalidar códigos antiguos. Para listas y deseos usar títulos de hasta 150 y 200 caracteres respectivamente y enlaces de hasta 2048. Usar tipos y restricciones de integridad del modelo al preparar las migraciones.
 
 La API expone fulfilled según la presencia de fulfilled_at. El servicio resuelve los identificadores de cuentas de recipients a relaciones aceptadas. Las imágenes se exponen por UUID sin revelar object_key. Los campos de autenticación y referencias internas del proveedor nunca forman parte del perfil público.
 

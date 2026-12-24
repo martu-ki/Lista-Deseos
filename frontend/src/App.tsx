@@ -20,6 +20,7 @@ const titles: Record<string, string> = {
   codes: "Guarda tus códigos",
   cuenta: "Mi cuenta",
   privacidad: "Privacidad",
+  contactos: "Contactos",
   listas: "Mis listas",
   suscripcion: "Mi plan",
   seguridad: "Seguridad",
@@ -188,16 +189,22 @@ export function App() {
   if (!loaded) return <main className="panel">Comprobando sesión…</main>;
   if (
     user &&
-    ["cuenta", "privacidad", "seguridad", "listas", "suscripcion"].includes(
-      screen,
-    )
+    [
+      "cuenta",
+      "privacidad",
+      "seguridad",
+      "contactos",
+      "listas",
+      "suscripcion",
+    ].includes(screen)
   ) {
     return (
       <Profile
         user={user}
         screen={
-          ["privacidad", "listas", "suscripcion"].includes(screen) &&
-          user.role === "ADMIN"
+          ["privacidad", "contactos", "listas", "suscripcion"].includes(
+            screen,
+          ) && user.role === "ADMIN"
             ? "cuenta"
             : screen
         }
@@ -231,6 +238,7 @@ export function App() {
       [
         "cuenta",
         "privacidad",
+        "contactos",
         "listas",
         "suscripcion",
         "seguridad",

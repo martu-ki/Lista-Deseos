@@ -72,6 +72,10 @@ Las lecturas de listas compartidas omiten los identificadores de destinatarios y
 | `PATCH /contacts/{relationId}` | client | Aplicar transición autorizada |
 | `POST /blocks` | client | Bloquear sin solicitud previa |
 
+La resolución admite exactamente un campo, username o qr_token. Solo devuelve id, username y display_name. El QR tiene el prefijo LD1 y una firma de descubrimiento. El cliente envía user_id para solicitar o bloquear. GET /contacts devuelve relaciones pendientes, aceptadas y bloqueos propios. El campo peer identifica a la otra persona sin exponer datos privados.
+
+PATCH recibe action. ACCEPT y REJECT corresponden al destinatario de una solicitud pendiente. CANCEL corresponde al remitente. REMOVE exige una relación aceptada. BLOCK interrumpe el vínculo y UNBLOCK exige un bloqueo propio. Los estados terminales se ocultan. Una nueva solicitud obtiene otro UUID. Las rutas de contactos requieren sesión de cliente y las escrituras requieren CSRF.
+
 ## 005
 
 [Plan de 005-preferences](../../specs/005-preferences/plan.md) · 3 operaciones
