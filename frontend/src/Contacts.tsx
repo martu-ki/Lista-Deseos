@@ -270,6 +270,11 @@ export function Contacts({ user, onExpired }: Props) {
               <div className="contact-line">
                 <Identity person={match} />
                 <div className="tools">
+                  <ReportButton
+                    key={match.id}
+                    peer={match}
+                    onExpired={onExpired}
+                  />
                   {existing ? (
                     <button
                       className="text-action"
@@ -391,6 +396,7 @@ export function Contacts({ user, onExpired }: Props) {
                     Retirar solicitud
                   </button>
                 )}
+                <ReportButton peer={r.peer} onExpired={onExpired} />
                 {group === "blocked" ? (
                   <button onClick={() => change(r, "UNBLOCK")}>
                     Desbloquear
@@ -463,5 +469,86 @@ export function Contacts({ user, onExpired }: Props) {
         ))}
       </section>
     </fieldset>
+  );
+}
+
+function ReportButton({
+  peer,
+  onExpired,
+}: {
+  peer: Peer;
+  onExpired: Props["onExpired"];
+}) {
+  const [open, show] = useState(false);
+  const [sending, wait] = useState(false);
+  const [error, fail] = useState("");
+  const [sent, done] = useState(false);
+  if (sent) return <small role="status">Reporte enviado.</small>;
+  if (!open)
+    return (
+      <button type="button" onClick={() => show(true)}>
+        Reportar
+      </button>
+    );
+  return (
+    <form
+      className="report-form"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const reason = String(
+          new FormData(e.currentTarget).get("reason"),
+        ).trim();
+        if (!reason) {
+          fail("Explica el motivo del reporte.");
+          return;
+        }
+        wait(true);
+        fail("");
+        try {
+          await api("reports", { user_id: peer.id, reason });
+          done(true);
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 401) onExpired(e.message);
+          else
+            fail(
+              e instanceof ApiError
+                ? e.message
+                : "No se pudo enviar el reporte.",
+            );
+        } finally {
+          wait(false);
+        }
+      }}
+    >
+      <label>
+        Motivo del reporte de @{peer.username}
+        <textarea
+          name="reason"
+          maxLength={500}
+          required
+          placeholder="Describe el incidente sin incluir datos sensibles."
+        />
+      </label>
+      <small>
+        El equipo de administración leerá el motivo. Reportar no bloquea a esta
+        persona.
+      </small>
+      {error && <p role="alert">{error}</p>}
+      <div className="tools">
+        <button type="submit" disabled={sending} className="btn">
+          Enviar reporte
+        </button>
+        <button
+          type="button"
+          disabled={sending}
+          onClick={() => {
+            show(false);
+            fail("");
+          }}
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
   );
 }

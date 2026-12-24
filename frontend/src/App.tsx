@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Administration } from "./Administration";
 import { QRCodeSVG } from "qrcode.react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { api, ApiError, type User, type Step } from "./api";
@@ -97,8 +98,9 @@ export function App() {
   }
   async function next(step: Step) {
     if (step.state === "AUTHENTICATED") {
-      setUser(await api<User>("me"));
-      go("cuenta");
+      const account = await api<User>("me");
+      setUser(account);
+      go(account.role === "ADMIN" ? "admin" : "cuenta");
       return;
     }
     setChallenge(step.challenge);
@@ -188,6 +190,24 @@ export function App() {
   if (screen === "diagnostico") return <Status />;
   if (home) return <Home signed={!!user} admin={user?.role === "ADMIN"} />;
   if (!loaded) return <main className="panel">Comprobando sesión…</main>;
+  if (screen === "admin" && user) {
+    if (user.role !== "ADMIN")
+      return (
+        <main className="panel">
+          <p role="alert">Acceso reservado a administradores.</p>
+          <a href="#cuenta">Mi cuenta</a>
+        </main>
+      );
+    return (
+      <Administration
+        onExit={(message) => {
+          setUser(null);
+          setEmail("");
+          go("login", message);
+        }}
+      />
+    );
+  }
   if (
     user &&
     [
@@ -276,12 +296,6 @@ export function App() {
           <a href="#cuenta">Ir a mi cuenta</a>
         ) : (
           <>
-            {screen === "admin" && user?.role === "ADMIN" && (
-              <p>
-                Acceso verificado con doble factor. La gestión de usuarios
-                estará disponible en una próxima fase.
-              </p>
-            )}
             {screen === "sessions" &&
               sessions.map((s) => (
                 <p key={s.id}>

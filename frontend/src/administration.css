@@ -1,0 +1,153 @@
+.administration .profile-grid {
+  width: min(1160px, 92%);
+  gap: 40px;
+}
+.administration header {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.administration header .logo {
+  margin-right: auto;
+}
+.administration nav button {
+  padding: 14px 16px;
+  border-radius: 13px;
+}
+.admin-heading,
+.administration .filters,
+.administration .verification,
+.administration .metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.admin-heading {
+  justify-content: space-between;
+}
+.administration .admin-heading h2 {
+  margin: 0;
+}
+.administration .verification {
+  font-size: 14px;
+  color: #316552;
+  margin: 16px 0 22px;
+  gap: 6px;
+}
+.administration .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  align-items: stretch;
+}
+.administration .metrics .pane {
+  padding: 24px;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.administration .metrics .pane:hover {
+  border-color: var(--accent);
+}
+.metrics .pane strong {
+  font: 44px Georgia;
+  color: var(--accent);
+}
+.metrics .pane svg:last-child {
+  align-self: flex-end;
+  margin-top: auto;
+}
+.administration .filters {
+  align-items: flex-end;
+}
+.administration .filters label {
+  min-width: 0;
+  flex: 1 1 160px;
+  margin: 0;
+}
+.administration .filters input,
+.administration select,
+.profile .decision textarea,
+.profile .report-form textarea {
+  font: inherit;
+  color: inherit;
+  background: white;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: block;
+  margin-top: 8px;
+}
+.administration .filters .btn,
+.administration .tools .btn,
+.profile .report-form .btn {
+  margin: 0;
+}
+.administration article {
+  overflow-wrap: anywhere;
+}
+.administration article small {
+  display: block;
+  margin-top: 9px;
+  color: #695851;
+}
+.administration article p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  margin-top: 12px;
+}
+.administration .tag {
+  border-radius: 20px;
+  padding: 6px 12px;
+  background: #fff0df;
+  font-size: 13px;
+  font-weight: 600;
+}
+.administration .tag.ACTIVE,
+.administration .tag.CLOSED {
+  background: #dceee3;
+  color: #214d38;
+}
+.administration .tag.SUSPENDED {
+  color: #882522;
+  background: #ffe3df;
+}
+.administration .decision,
+.profile .report-form {
+  padding: 18px;
+  background: #fff8f2;
+  border-radius: 14px;
+  margin-top: 16px;
+}
+.profile .contacts-panel .report-form {
+  display: block;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.profile .report-form textarea,
+.profile .decision textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.administration [role="alert"] {
+  color: #982d29;
+}
+.administration [role="alert"],
+.administration [role="status"] {
+  margin-bottom: 16px;
+}
+@media (max-width: 720px) {
+  .administration nav button {
+    font-size: 13px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .administration header {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .administration .tools .btn {
+    width: auto;
+  }
+}

@@ -1,12 +1,12 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 6 · Preferencias de regalo**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 7 · Administración**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
 
-## Inicio rápido · Fase 6
+## Inicio rápido · Fase 7
 
 Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
 
@@ -35,9 +35,33 @@ Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data
 1. Elige **Empezar gratis**, escribe usuario, correo y una contraseña de al menos 12 caracteres. El registro público siempre crea un cliente GRATIS.
 2. En desarrollo los mensajes se guardan en la carpeta `.local-mail` de la raíz del repositorio. Abre el último archivo .log con un editor de texto, copia la URL completa que contiene `/#verify=` y pulsa **Confirmar correo** en el navegador. El enlace dura 24 horas y solo funciona una vez. También puedes solicitar otro desde el inicio de sesión.
 3. Inicia sesión y entra en **Mi cuenta → Seguridad**. Para activar el doble factor confirma la contraseña, escanea el QR con tu autenticador e introduce el código. Guarda los diez códigos de recuperación fuera del equipo. Al cambiar de factor se cierran las sesiones previas. Espera un código nuevo antes de iniciar sesión.
-4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. La gestión administrativa de usuarios y los cobros pertenecen a fases posteriores.
+4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. Los cobros reales pertenecen a una fase posterior.
 
 [Flujo de identidad](specs/001-authentication/spec.md) · [Protección de cuentas](specs/008-security/spec.md) · [Pruebas de API](backend/tests/test_accounts.py) · [Pruebas de interfaz](frontend/src/App.test.tsx)
+
+### Administración · Fase 7
+
+El registro web siempre crea clientes. Para crear una cuenta de administración separada, un operador autorizado debe ejecutar el siguiente comando desde la raíz con los servicios activos.
+
+```sh
+docker compose exec backend python manage.py create_admin
+```
+
+El comando solicita usuario, correo y contraseña sin poner la contraseña en la línea de comandos. Verifica el correo, inicia sesión y vincula una aplicación TOTP. Conserva los códigos de recuperación en privado. Vuelve a entrar con la contraseña y un código nuevo. El [panel](http://localhost:8080/#admin) también se abre desde Mi cuenta → Administración.
+
+| Vista | Acciones disponibles |
+| --- | --- |
+| Resumen | Consultar clientes, suscripciones PREMIUM con cobertura vigente y reportes sin cerrar. |
+| Usuarios | Buscar por @usuario o UUID y filtrar por estado. Suspender con motivo o confirmar la reactivación. |
+| Suscripciones | Consultar plan, estado, intervalo y fin de cobertura sin acceso al cobro ni al contenido de la cuenta. |
+| Reportes | Revisar el motivo, consultar la cuenta señalada y pasar el reporte a revisión o cerrarlo. |
+| Auditoría | Consultar acciones, actor, recurso, fecha y motivo de suspensión. El panel no permite editar ni borrar registros. |
+
+Solo se gestionan cuentas de cliente. Suspender invalida las sesiones y desafíos abiertos. Reactivar requiere un nuevo inicio de sesión y no confirma un correo pendiente. Ninguna de las dos acciones modifica el plan. Las cuentas administrativas, credenciales, direcciones de correo y contenidos privados quedan fuera del directorio.
+
+Como cliente, usa **Contactos → Reportar** en la ficha de un usuario o en un resultado de búsqueda. Describe el incidente sin incluir secretos ni datos personales. La administración recibe el motivo y el ID de la cuenta señalada. Reportar y bloquear son acciones independientes.
+
+[Especificación 007](specs/007-administration/spec.md) · [Permisos](docs/decisions/ADR-002-roles.md) · [Autenticación](docs/decisions/ADR-004-authentication.md) · [Pruebas](specs/007-administration/tasks.md)
 
 ### Preferencias de regalo · Fase 6
 
@@ -154,7 +178,7 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
 | [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [64 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002 y 008 y GET /admin/session se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006, las 14 operaciones de 003, las 6 de 004 y las 3 de 005. Las 64 operaciones del catálogo incluyen las fases futuras.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002, 007 y 008 se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006, las 14 operaciones de 003, las 6 de 004 y las 3 de 005. Las 64 operaciones del catálogo incluyen las fases futuras.
 
 ### Pantallas y acciones
 

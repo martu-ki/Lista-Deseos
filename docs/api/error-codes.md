@@ -26,3 +26,10 @@ HTTP 200 con representación, 201 al crear recursos indicados, 204 sin cuerpo. 4
 | 409 | RELATION_CONFLICT | Actualizar los contactos. La solicitud ya existe o su estado cambió. |
 | 409 | CONTACT_LIMIT_REACHED | La solicitud sigue pendiente. Revisar el cupo antes de volver a aceptar. |
 | 429 | THROTTLED | Esperar antes de realizar más búsquedas. |
+
+## Administración
+
+- 401 UNAUTHENTICATED exige completar el inicio de sesión y el segundo factor.
+- 403 FORBIDDEN indica que el rol no autoriza la operación. Un CSRF inválido devuelve 403 CSRF.
+- 404 NOT_FOUND se aplica a un cliente o reporte no disponible. El directorio excluye administradores.
+- 409 STATE_CONFLICT indica que la transición ya no es posible. Actualizar antes de decidir otra acción.

@@ -189,3 +189,31 @@ class Preference(ProfileRecord):
         db_table = "preference"
         ordering = ("position", "id")
         indexes = (models.Index(fields=["account", "kind"], name="preference_account_kind"),)
+
+
+class Report(ProfileRecord):
+    class Status(models.TextChoices):
+        OPEN = "OPEN", "Abierto"
+        REVIEWING = "REVIEWING", "En revisión"
+        CLOSED = "CLOSED", "Cerrado"
+
+    reporter = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    subject = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="+")
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+
+    class Meta:
+        db_table = "report"
+        indexes = (models.Index(fields=["status", "created_at", "id"], name="report_status_date"),)
+
+
+class Audit(ProfileRecord):
+    actor = models.ForeignKey(Account, on_delete=models.PROTECT, null=True, related_name="+")
+    action = models.CharField(max_length=40)
+    target = models.CharField(max_length=150)
+    reason = models.CharField(max_length=500, blank=True)
+    request_id = BinaryUUIDField(default=uuid.uuid4, editable=False)
+
+    class Meta:
+        db_table = "audit"
+        indexes = (models.Index(fields=["created_at", "id"], name="audit_date_id"),)

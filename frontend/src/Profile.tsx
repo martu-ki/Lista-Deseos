@@ -391,6 +391,12 @@ export function Profile({
           <h3>{user.display_name}</h3>
           <p>@{user.username}</p>
           <nav aria-label="Mi cuenta">
+            {user.role === "ADMIN" && (
+              <a href="#admin">
+                <ShieldCheck size={19} />
+                Administración
+              </a>
+            )}
             {tabs
               .filter(
                 ([hash]) =>

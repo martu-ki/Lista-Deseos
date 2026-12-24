@@ -1,5 +1,4 @@
 import json
-import logging
 import uuid
 
 from django.contrib.auth import logout
@@ -19,7 +18,7 @@ from django.views.decorators.cache import never_cache
 from subscriptions import api as billing
 from wishes import api as wish_api
 
-from . import contacts, preferences, profiles
+from . import administration, contacts, preferences, profiles
 from .models import Account, Factor, LoginSession
 from .security import Problem, authenticate_session, challenge, current, limit, mail, second_factor
 
@@ -31,6 +30,8 @@ def error(p):
 
 
 def csrf_failure(request, reason=""):
+    if request.path.startswith("/api/v1/admin/"):
+        administration.denied(request, "admin/csrf")
     return error(Problem("Actualiza la página e inténtalo de nuevo.", 403, "CSRF"))
 
 
@@ -118,6 +119,8 @@ def dispatch(request, route, data, sid):
     if route.startswith("auth/totp/") or route in ("auth/recover", "me/totp/disable"):
         return second_factor(request, data, route.split("/")[-1])
     user = current(request)
+    if route == "reports":
+        return administration.submit(user, data)
     if route in ("me/preferences", "users/<uuid:sid>/preferences"):
         return preferences.dispatch(request, user, data, sid)
     if route.startswith("contacts") or route in ("me/qr", "blocks"):
@@ -131,11 +134,6 @@ def dispatch(request, route, data, sid):
         return wish_api.dispatch(request, user, route, data, sid)
     if route.startswith(("me", "users/")):
         return profiles.dispatch(request, user, route, data, sid)
-    if route == "admin/session":
-        if user.role != "ADMIN":
-            logging.getLogger(__name__).warning("Acceso administrativo denegado para %s", user.pk)
-            raise Problem("Acceso denegado.", 403, "FORBIDDEN")
-        return {"role": "ADMIN"}
     sessions = LoginSession.objects.filter(
         account=user, version=user.auth_version, expires_at__gt=timezone.now()
     )
@@ -161,9 +159,13 @@ def dispatch(request, route, data, sid):
 
 @never_cache
 def endpoint(request, route, method, sid=None):
-    if request.method not in method.split("|"):
-        return error(Problem("Método no permitido.", 405))
     try:
+        admin = route.startswith("admin/")
+        actor = administration.authorize(request, route) if admin else None
+        if request.method not in method.split("|"):
+            if admin:
+                administration.denied(request, route)
+            return error(Problem("Método no permitido.", 405))
         data = {}
         if request.method in ("POST", "PUT", "PATCH") and route not in (
             "me/photo",
@@ -176,7 +178,11 @@ def endpoint(request, route, method, sid=None):
                 data = json.loads(request.body)
             if not isinstance(data, list if collection else dict):
                 raise Problem("Entrada no válida.")
-        result = dispatch(request, route, data, sid)
+        result = (
+            administration.dispatch(request, actor, route, data, sid)
+            if admin
+            else dispatch(request, route, data, sid)
+        )
         if isinstance(result, HttpResponse):
             return result
         if isinstance(result, Problem):
@@ -185,6 +191,7 @@ def endpoint(request, route, method, sid=None):
             return HttpResponse(status=204)
         created = request.method == "POST" and route in (
             "contacts",
+            "reports",
             "checkouts",
             "lists",
             "lists/<uuid:sid>/wishes",
@@ -202,12 +209,12 @@ def endpoint(request, route, method, sid=None):
 urlpatterns = [
     path(route, endpoint, {"route": route, "method": method})
     for method, routes in {
-        "PATCH": "contacts/<uuid:sid>",
-        "GET": "users/<uuid:sid>/preferences me/qr me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
+        "PATCH": "admin/reports/<uuid:sid> contacts/<uuid:sid>",
+        "GET": "admin/stats admin/users admin/users/<uuid:sid>/subscription admin/reports admin/audit users/<uuid:sid>/preferences me/qr me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
         "GET|PUT": "me me/preferences",
         "PUT": "wishes/<uuid:sid>/fulfillment me/photo-access me/birthday-access",
         "POST|DELETE": "me/photo",
-        "POST": "contacts/resolve blocks checkouts me/subscription/cancel wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
+        "POST": "reports admin/users/<uuid:sid>/suspend admin/users/<uuid:sid>/reactivate contacts/resolve blocks checkouts me/subscription/cancel wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
         "GET|POST": "contacts lists lists/<uuid:sid>/wishes",
         "PUT|DELETE": "lists/<uuid:sid> wishes/<uuid:sid>",
         "GET|DELETE": "images/<uuid:sid>",

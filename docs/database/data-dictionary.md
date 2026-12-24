@@ -24,8 +24,8 @@ Cada tabla incluye id (PK, UUID en BINARY(16)) y created_at (DATETIME(6) UTC). L
 | subscription | `account_id!` → account, `plan_id` → plan, `state`, `covered_until?`, `provider_ref?` |
 | checkout | `account_id` → account, `idem_key`, `interval_code`, `amount_clp`, `external_ref?`, `settled_at?` |
 | payment_event | `checkout_id` → checkout, `provider`, `event_ref`, `payment_ref`, `state`, `processed_at?` |
-| report | `reporter_id` → account, `subject_id` → account, `reason`, `status` |
-| audit | `actor_id?` → account, `action`, `target`, `request_id` |
+| report | `reporter_id` → account, `subject_id` → account, `reason` VARCHAR(500), `status` OPEN / REVIEWING / CLOSED, `created_at` |
+| audit | `actor_id?` → account, `action`, `target`, `reason?` VARCHAR(500), `request_id`, `created_at` |
 | outbox | `account_id` → account, `kind`, `payload`, `dedup_key!`, `sent_at?` |
 
 

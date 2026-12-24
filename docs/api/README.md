@@ -126,6 +126,12 @@ La Fase 3 entrega un comprobante sin redirección externa. El endpoint firmado d
 | `PATCH /admin/reports/{reportId}` | admin | Gestionar reporte |
 | `GET /admin/audit` | admin | Consultar auditoría |
 
+El panel exige sesión administrativa con segundo factor en cada operación y CSRF en las escrituras. GET /admin/users admite q para buscar una parte del nombre de usuario o el UUID y state para ACTIVE, SUSPENDED o PENDING. Las colecciones se ordenan por fecha e ID descendentes en páginas de 25. El cursor firmado queda vinculado a la ruta y los filtros.
+
+El directorio expone solo id, username y state. Las suscripciones exponen plan, estado e intervalo y fecha de cobertura cuando existen. Los indicadores cuentan clientes, coberturas PREMIUM vigentes incluso tras una cancelación anticipada y reportes OPEN o REVIEWING.
+
+Suspender exige un objeto con reason de 1 a 500 caracteres. Reactivar admite un objeto vacío. Las dos operaciones devuelven 204. El registro de auditoría incluye el motivo de la suspensión. Para reportar se envían user_id y reason. Solo la administración puede pasar un reporte a REVIEWING o CLOSED. El cierre es definitivo y no suspende automáticamente al usuario.
+
 ## 008
 
 [Plan de 008-security](../../specs/008-security/plan.md) · 7 operaciones
