@@ -2,10 +2,10 @@
 
 [Índice](../../README.md) · [Especificación](spec.md) · [Plan](plan.md) · [Tareas](tasks.md)
 
-1. **MySQL** — Aplicar el modelo y sus restricciones a estos datos: plan, estado, período cubierto y pagos.
-2. **Python** — Centralizar cuotas y evaluar Mercado Pago mediante un adaptador que descarte confirmaciones duplicadas. Verificar entradas, permisos y errores según OpenAPI.
-3. **React** — Portada, contratación, cancelación y beneficios. Mostrar estados de carga, confirmación y error.
-4. **Verificación** — Ejecutar los casos 006-1 a 006-5 en integración y comprobar que la interfaz refleja la respuesta del servidor.
+1. MySQL mantiene una suscripción por cliente y fija el precio del catálogo en cada pedido. El plan inicial solo registra el alta.
+2. Django bloquea la cuenta durante el recuento y el alta. Al aceptar contactos bloquea ambas cuentas en orden estable. Usar save y los servicios de dominio, evitando escrituras masivas que omiten los controles.
+3. React consulta el catálogo y Mi plan. Django verifica titular, importe, moneda y unicidad del pago. Cancelar conserva el período cubierto. Al vencer se aplica GRATIS incluso en mora, sin borrar contenido.
+4. Verificar 006-1 a 006-11 según [tareas](tasks.md). Mercado Pago y las interfaces de gestión de recursos pertenecen a fases posteriores.
 
 ## Trazabilidad técnica
 

@@ -32,8 +32,10 @@ export async function api<T>(
   path: string,
   body?: object,
   method = body ? "POST" : "GET",
+  idempotencyKey?: string,
 ): Promise<T> {
   const headers: Record<string, string> = {};
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   if (!(body instanceof FormData)) headers["Content-Type"] = "application/json";
   if (method !== "GET")
     headers["X-CSRFToken"] = (

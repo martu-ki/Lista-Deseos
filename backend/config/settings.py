@@ -12,6 +12,7 @@ def required(key):
 
 SECRET_KEY = required("DJANGO_SECRET_KEY")
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
+ALLOW_TEST_PAYMENTS = os.getenv("ALLOW_TEST_PAYMENTS") == "1"
 if DEBUG and SECRET_KEY.startswith("local-only"):
     from pathlib import Path
 
@@ -34,6 +35,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "accounts",
+    "subscriptions",
+    "wishes",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

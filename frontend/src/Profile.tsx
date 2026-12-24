@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Camera,
+  Crown,
   Check,
   Eye,
   EyeOff,
@@ -13,6 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { api, ApiError, type User, type Access } from "./api";
+import { MyPlan } from "./Plans";
 import { Brand } from "./Home";
 import "./profile.css";
 
@@ -30,6 +32,7 @@ const tabs = [
   ["cuenta", "Perfil personal", UserRound],
   ["privacidad", "Privacidad", Eye],
   ["seguridad", "Seguridad", ShieldCheck],
+  ["suscripcion", "Mi plan", Crown],
 ] as const;
 const choices = [
   ["PRIVATE", "Solo yo", LockKeyhole],
@@ -382,7 +385,9 @@ export function Profile({
           <nav aria-label="Mi cuenta">
             {tabs
               .filter(
-                ([hash]) => hash !== "privacidad" || user.role === "CLIENT",
+                ([hash]) =>
+                  !["privacidad", "suscripcion"].includes(hash) ||
+                  user.role === "CLIENT",
               )
               .map(([hash, label, Icon]) => (
                 <a
@@ -403,6 +408,7 @@ export function Profile({
             {error && <p role="alert">{error}</p>}
           </div>
           <fieldset key={screen} disabled={busy}>
+            {screen === "suscripcion" && <MyPlan onExpired={onExpired} />}
             {screen === "cuenta" && (
               <>
                 <Photograph user={user} setUser={setUser} run={run} />
@@ -490,10 +496,8 @@ export function Profile({
                 <section className="pane">
                   <h3>Acceso a tu cuenta</h3>
                   <p>
-                    {user.role === "ADMIN"
-                      ? "Administrador"
-                      : "Cliente · Plan GRATIS"}{" "}
-                    · Doble factor{" "}
+                    {user.role === "ADMIN" ? "Administrador" : "Cliente"} ·
+                    Doble factor{" "}
                     {user.totp_enabled ? "activado" : "desactivado"}
                   </p>
                   {user.role === "ADMIN" ? (

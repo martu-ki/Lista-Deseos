@@ -31,7 +31,14 @@ class Account(AbstractUser):
     role = models.CharField(
         max_length=10, default="CLIENT", choices=[("CLIENT", "Cliente"), ("ADMIN", "Administrador")]
     )
-    plan = models.CharField(max_length=10, default="FREE")
+    initial_plan = models.CharField(max_length=10, default="FREE", db_column="plan", editable=False)
+
+    @property
+    def plan(self):
+        from subscriptions.services import effective_plan
+
+        return effective_plan(self).code if self.role == "CLIENT" else None
+
     auth_version = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -100,6 +107,10 @@ class Relation(ProfileRecord):
 
     @transaction.atomic
     def save(self, *args, **kwargs):
+        from subscriptions.quotas import check_contact
+
+        if self.state == "ACCEPTED":
+            check_contact(self)
         super().save(*args, **kwargs)
         if self.state != "ACCEPTED":
             Recipient.objects.filter(relation=self).delete()

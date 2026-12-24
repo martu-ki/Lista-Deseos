@@ -20,6 +20,7 @@ const titles: Record<string, string> = {
   codes: "Guarda tus códigos",
   cuenta: "Mi cuenta",
   privacidad: "Privacidad",
+  suscripcion: "Mi plan",
   seguridad: "Seguridad",
   sessions: "Sesiones abiertas",
   admin: "Administración",
@@ -182,14 +183,20 @@ export function App() {
     });
   }
   if (screen === "diagnostico") return <Status />;
-  if (home) return <Home signed={!!user} />;
+  if (home) return <Home signed={!!user} admin={user?.role === "ADMIN"} />;
   if (!loaded) return <main className="panel">Comprobando sesión…</main>;
-  if (user && ["cuenta", "privacidad", "seguridad"].includes(screen)) {
+  if (
+    user &&
+    ["cuenta", "privacidad", "seguridad", "suscripcion"].includes(screen)
+  ) {
     return (
       <Profile
         user={user}
         screen={
-          screen === "privacidad" && user.role === "ADMIN" ? "cuenta" : screen
+          ["privacidad", "suscripcion"].includes(screen) &&
+          user.role === "ADMIN"
+            ? "cuenta"
+            : screen
         }
         setUser={setUser}
         onExpired={(message) => {
@@ -221,6 +228,7 @@ export function App() {
       [
         "cuenta",
         "privacidad",
+        "suscripcion",
         "seguridad",
         "admin",
         "enable",

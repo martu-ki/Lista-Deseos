@@ -88,10 +88,14 @@ El contrato define las entradas y respuestas. Los módulos se identifican por et
 | --- | --- | --- |
 | `GET /plans` | public | Comparar planes |
 | `GET /me/subscription` | client | Ver suscripción |
-| `POST /checkouts` | client | Iniciar pago |
-| `POST /me/subscription/cancel` | client | Cancelar renovación |
+| `POST /checkouts` | client | Solicitar PREMIUM sin activar beneficios |
+| `POST /me/subscription/cancel` | client | Anular pedido pendiente o cancelar renovación |
 | `POST /payments/events` | signed | Recibir evento del adaptador de pago |
 | `PUT /me/options` | premium | Configurar tema y recordatorios |
+
+El período se envía como `MONTH` o `YEAR` en el campo interval con una cabecera Idempotency-Key por intento. Reutilizar la clave con el mismo período recupera la misma operación. El solicitante se obtiene de la sesión y el importe en CLP, del catálogo. No se aceptan precios, estado de pago ni cuentas en el cuerpo.
+
+La Fase 3 entrega un comprobante sin redirección externa. El endpoint firmado de pagos y las opciones avanzadas pertenecen a la Fase 8. [Reglas de cobertura y pruebas](../../specs/006-subscriptions/plan.md).
 
 ## 007
 

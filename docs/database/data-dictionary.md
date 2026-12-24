@@ -34,3 +34,9 @@ Cada tabla incluye id (PK, UUID en BINARY(16)) y created_at (DATETIME(6) UTC). L
 Las FK comparten el tipo BINARY(16) de la PK. Los campos username, email, password_hash y qr_token usan VARCHAR(50), VARCHAR(254), VARCHAR(255) y VARCHAR(128). Para listas y deseos usar títulos de hasta 150 y 200 caracteres respectivamente y enlaces de hasta 2048. Usar tipos y restricciones de integridad del modelo al preparar las migraciones.
 
 La API expone fulfilled según la presencia de fulfilled_at. El servicio resuelve los identificadores de cuentas de recipients a relaciones aceptadas. Las imágenes se exponen por UUID sin revelar object_key. Los campos de autenticación y referencias internas del proveedor nunca forman parte del perfil público.
+
+## Persistencia de Fase 3
+
+El diccionario anterior describe el objetivo. El catálogo actual incluye features en JSON. subscription añade interval y checkout añade cancelled_at. La columna account.plan queda como dato histórico de alta bajo el nombre initial_plan. El plan efectivo se calcula desde la suscripción y su fecha de cobertura.
+
+payment_event guarda una liquidación verificada por pedido con claves únicas por proveedor y referencia de evento o pago. El registro completo de intentos y los identificadores externos se completarán con el proveedor en la Fase 8.

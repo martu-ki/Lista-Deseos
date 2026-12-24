@@ -7,3 +7,11 @@ HTTP 200 con representación, 201 al crear recursos indicados, 204 sin cuerpo. 4
 ```json
 {"code":"WISH_LIMIT_REACHED","message":"Alcanzaste los 20 deseos de GRATIS. Puedes ampliar tu plan a PREMIUM.","request_id":"7ad89e71-83bb-4a93-b526-883ef09eaf09"}
 ```
+
+## Cuotas y suscripciones
+
+| HTTP | Código | Tratamiento |
+| --- | --- | --- |
+| 409 | LIST_LIMIT_REACHED, WISH_LIMIT_REACHED, CONTACT_LIMIT_REACHED, IMAGE_LIMIT_REACHED | Conservar el contenido. Revisar el uso del recurso que alcanzó su límite. |
+| 403 | PREMIUM_REQUIRED | Se necesita cobertura PREMIUM para la función solicitada. |
+| 409 | KEY_CONFLICT, PENDING_ORDER, ALREADY_ACTIVE, NO_RENEWAL | Actualizar el estado de la suscripción antes de decidir la siguiente acción. |

@@ -1,12 +1,12 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 2 · Perfil personal**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 3 · Planes y suscripciones**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
 
-## Inicio rápido · Fase 2
+## Inicio rápido · Fase 3
 
 Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
 
@@ -38,6 +38,21 @@ Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data
 4. Comprueba las sesiones abiertas o cierra la sesión. Los administradores se crean exclusivamente con `docker compose exec backend python manage.py create_admin`. Deben verificar el correo y configurar TOTP antes de acceder. La gestión de usuarios, las listas y los cobros pertenecen a fases posteriores.
 
 [Flujo de identidad](specs/001-authentication/spec.md) · [Protección de cuentas](specs/008-security/spec.md) · [Pruebas de API](backend/tests/test_accounts.py) · [Pruebas de interfaz](frontend/src/App.test.tsx)
+
+### Planes y suscripciones · Fase 3
+
+Compara los [planes](http://localhost:8080/#planes). Tras iniciar sesión como cliente, abre [Mi plan](http://localhost:8080/#suscripcion) para ver el consumo, solicitar PREMIUM o cancelar. Los contadores de deseos e imágenes muestran el máximo en una lista o un deseo.
+
+| Plan | Precio CLP | Listas | Contactos | Deseos por lista | Imágenes por deseo |
+| --- | --- | --- | --- | --- | --- |
+| GRATIS | $0 | 1 | 15 | 20 | 1 |
+| PREMIUM | $1.990 al mes o $19.900 al año | Sin límite | Sin límite | Sin límite | 5 |
+
+El registro asigna GRATIS con seguridad completa. Una solicitud pendiente puede anularse. PREMIUM requiere confirmación interna y conserva la cobertura pagada tras cancelar hasta su vencimiento. Al volver a GRATIS se conservan los datos y se bloquean las altas que excedan cada límite.
+
+La Fase 3 funciona sin cobros reales. Para probar una activación en desarrollo con DJANGO_DEBUG=1, sustituye UUID por el identificador de la solicitud ficticia y ejecuta `docker compose exec -e ALLOW_TEST_PAYMENTS=1 backend python manage.py confirm_demo_payment UUID`. Pulsa **Actualizar** en Mi plan. La pasarela y las funciones avanzadas quedan para una fase posterior.
+
+Si el registro indica que no pudo conectar, comprueba que el servidor esté en marcha y abre [Crear cuenta](http://localhost:8080/#registro) desde el puerto 8080.
 
 ### Mi cuenta · Fase 2
 
@@ -103,7 +118,7 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
 | [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [64 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. El contrato describe la versión objetivo. La Fase 2 incluye las operaciones de 001, 002 y 008, GET /plans y GET /admin/session. Las 64 operaciones del catálogo incluyen las fases futuras.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002 y 008 y GET /admin/session se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006 y las altas de listas, deseos e imágenes de 003. Las 64 operaciones del catálogo incluyen las fases futuras.
 
 ### Pantallas y acciones
 

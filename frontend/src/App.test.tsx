@@ -21,7 +21,41 @@ function start(hash: string) {
   return fetcher;
 }
 it("muestra planes y accesos públicos", async () => {
-  start("inicio");
+  const fetcher = vi.fn().mockImplementation((path: string) =>
+    Promise.resolve(
+      path.endsWith("/plans")
+        ? Response.json({
+            items: [
+              {
+                name: "FREE",
+                monthly_clp: 0,
+                annual_clp: 0,
+                lists: 1,
+                contacts: 15,
+                wishes_per_list: 20,
+                images_per_wish: 1,
+                features: [],
+              },
+              {
+                name: "PREMIUM",
+                monthly_clp: 1990,
+                annual_clp: 19900,
+                lists: null,
+                contacts: null,
+                wishes_per_list: null,
+                images_per_wish: 5,
+                features: [],
+              },
+            ],
+          })
+        : Response.json({ message: "Sin sesión" }, { status: 401 }),
+    ),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  render(<App />);
+  await screen.findByText("Premium");
+  fireEvent.click(screen.getByText("Anual"));
+  expect(screen.getByText(/Ahorras/).textContent).toContain("3.980");
   expect(screen.getByText("Premium")).toBeTruthy();
   expect(screen.getByText("Gratis")).toBeTruthy();
   expect(screen.getByText("Empezar gratis").getAttribute("href")).toBe(

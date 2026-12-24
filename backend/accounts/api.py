@@ -16,6 +16,9 @@ from django.urls import path
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
+from subscriptions import api as billing
+from wishes import api as wish_api
+
 from . import profiles
 from .models import Account, Factor, LoginSession
 from .security import Problem, authenticate_session, challenge, current, limit, mail, second_factor
@@ -86,33 +89,7 @@ def dispatch(request, route, data, sid):
     if route == "auth/csrf":
         return {"csrfToken": get_token(request)}
     if route == "plans":
-        common = ["Preferencias", "QR", "Doble factor"]
-        return {
-            "items": [
-                {
-                    "name": "FREE",
-                    "monthly_clp": 0,
-                    "annual_clp": 0,
-                    "lists": 1,
-                    "wishes_per_list": 20,
-                    "contacts": 15,
-                    "images_per_wish": 1,
-                    "features": common,
-                },
-                {
-                    "name": "PREMIUM",
-                    "monthly_clp": 1990,
-                    "annual_clp": 19900,
-                    "lists": None,
-                    "wishes_per_list": None,
-                    "contacts": None,
-                    "images_per_wish": 5,
-                    "features": common
-                    + ["Eventos", "Personalización", "Recordatorios", "Historial"],
-                },
-            ],
-            "next_cursor": None,
-        }
+        return billing.catalog()
     if route in ("auth/register", "auth/login", "auth/resend", "me/totp/start", "me/reauth"):
         email = text(data, "email").lower().strip()
         validate_email(email)
@@ -141,6 +118,10 @@ def dispatch(request, route, data, sid):
     if route.startswith("auth/totp/") or route in ("auth/recover", "me/totp/disable"):
         return second_factor(request, data, route.split("/")[-1])
     user = current(request)
+    if route in ("me/subscription", "me/subscription/cancel", "checkouts"):
+        return billing.dispatch(request, user, route, data)
+    if route.startswith(("lists", "wishes/")):
+        return wish_api.create(request, user, route, data, sid)
     if route.startswith(("me", "users/")):
         return profiles.dispatch(request, user, route, data, sid)
     if route == "admin/session":
@@ -177,7 +158,10 @@ def endpoint(request, route, method, sid=None):
         return error(Problem("Método no permitido.", 405))
     try:
         data = {}
-        if request.method in ("POST", "PUT") and route != "me/photo":
+        if request.method in ("POST", "PUT") and route not in (
+            "me/photo",
+            "wishes/<uuid:sid>/images",
+        ):
             if len(request.body) > 8192:
                 raise Problem("Solicitud demasiado grande.")
             if request.body:
@@ -189,7 +173,15 @@ def endpoint(request, route, method, sid=None):
             return result
         if isinstance(result, Problem):
             return error(result)
-        return HttpResponse(status=204) if result is None else JsonResponse(result)
+        if result is None:
+            return HttpResponse(status=204)
+        created = route in (
+            "checkouts",
+            "lists",
+            "lists/<uuid:sid>/wishes",
+            "wishes/<uuid:sid>/images",
+        )
+        return JsonResponse(result, status=201 if created else 200)
     except Problem as p:
         return error(p)
     except ValidationError as exc:
@@ -201,11 +193,11 @@ def endpoint(request, route, method, sid=None):
 urlpatterns = [
     path(route, endpoint, {"route": route, "method": method})
     for method, routes in {
-        "GET": "auth/csrf sessions plans admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
+        "GET": "auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
         "GET|PUT": "me",
         "PUT": "me/photo-access me/birthday-access",
         "POST|DELETE": "me/photo",
-        "POST": "me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
+        "POST": "checkouts me/subscription/cancel lists lists/<uuid:sid>/wishes wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",
         "DELETE": "sessions/<uuid:sid>",
     }.items()
     for route in routes.split()

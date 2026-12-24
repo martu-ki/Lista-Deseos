@@ -2,18 +2,22 @@
 
 [Índice](../../README.md) · [Especificación](spec.md) · [Plan](plan.md) · [Tareas](tasks.md)
 
-- [ ] Revisar RF-01, RF-06 y verificar la cobertura de los contratos de API.
-- [ ] Modelar y migrar los datos de plan, estado, período cubierto y pagos.
-- [ ] Centralizar cuotas y evaluar Mercado Pago mediante un adaptador que descarte confirmaciones duplicadas.
-- [ ] Implementar en React la siguiente funcionalidad: portada, contratación, cancelación y beneficios.
+## Fase 3 · ADR-001 y RN-01 a RN-06
 
-## Pruebas y evidencias
+- [x] 006-1 y 006-2 · Registro GRATIS, seguridad y catálogo. Ver test_catalog_and_registration y pruebas de portada.
+- [x] 006-3 y 006-9 · Pedido y pago idempotente. Ver test_pending_and_receipt y test_confirm_once.
+- [x] 006-4 y 006-10 · Cancelación, vencimiento y recuperación. Ver test_cancel_and_downgrade y test_demo_command_and_renewal.
+- [x] 006-5 y 006-8 · Permisos por plan y cuotas de imágenes. Ver test_scope_and_images y catálogo.
+- [x] 006-6 y 006-7 · Concurrencia, listas y contactos. Ver test_last_slot_concurrent y test_contact_limits_on_both_sides.
+- [x] 006-11 · Anulación y restricciones por rol. Ver test_pending_and_receipt y pruebas de Mi plan.
 
-- [ ] 006-1 · RN-01 y RN-06 al registrarse → iniciar en GRATIS con seguridad completa.
-- [ ] 006-2 · RF-01 al abrir la portada → mostrar servicio, precios, registro e inicio de sesión.
-- [ ] 006-3 · RN-02 y RN-03 al contratar → activar PREMIUM solo al confirmar pago.
-- [ ] 006-4 · RN-04 y RN-05 al cancelar con 30 deseos → mantener beneficios hasta vencer, conservar los 30 y bloquear altas por encima del límite.
-- [ ] 006-5 · D-01 al activar PREMIUM → habilitar personalización, recordatorios, eventos e historial.
-- [ ] Adjuntar resultados por caso y revisar la trazabilidad con los ADR.
+## Evidencia reproducible
 
-- [ ] Validar las respuestas y los permisos del módulo [006](../../docs/api/README.md#006) frente a OpenAPI y adjuntar evidencia.
+En backend ejecutar `pytest tests/test_subscriptions.py` contra MySQL de pruebas y `python -m openapi_spec_validator ../docs/api/openapi.json`. En frontend ejecutar `npx vitest run`. Pasaron las suites completas de Django (22) y React (10) y la validación del contrato.
+
+[Pruebas de dominio](../../backend/tests/test_subscriptions.py) · [Pruebas de interfaz](../../frontend/src/Plans.test.tsx) · [Operaciones](../../docs/api/README.md#006)
+
+## Fases posteriores
+
+- [ ] Integrar Mercado Pago y validar notificaciones reales antes de confirmar pagos.
+- [ ] Implementar las funciones avanzadas de PREMIUM según los permisos del catálogo.

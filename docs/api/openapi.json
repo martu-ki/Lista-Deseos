@@ -1136,6 +1136,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Cuota alcanzada, clave reutilizada con otro período o solicitud incompatible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1466,6 +1476,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Cuota alcanzada, clave reutilizada con otro período o solicitud incompatible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1757,6 +1777,16 @@
           },
           "default": {
             "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cuota alcanzada, clave reutilizada con otro período o solicitud incompatible",
             "content": {
               "application/json": {
                 "schema": {
@@ -2496,7 +2526,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Subscription"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Subscription"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "limits",
+                        "usage"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -2519,7 +2560,7 @@
         "tags": [
           "006"
         ],
-        "summary": "Iniciar pago",
+        "summary": "Solicitar PREMIUM sin activar beneficios",
         "operationId": "post_checkouts",
         "x-access": "client",
         "security": [
@@ -2543,7 +2584,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 100
             }
           }
         ],
@@ -2560,6 +2602,16 @@
           },
           "default": {
             "description": "400 datos, 401 identidad, 403 permiso o CSRF, 404 recurso no visible, 409 cuota o estado, 429 límite de intentos, 5xx fallo interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cuota alcanzada, clave reutilizada con otro período o solicitud incompatible",
             "content": {
               "application/json": {
                 "schema": {
@@ -2586,7 +2638,7 @@
         "tags": [
           "006"
         ],
-        "summary": "Cancelar renovación",
+        "summary": "Anular pedido pendiente o cancelar renovación",
         "operationId": "post_me_subscription_cancel",
         "x-access": "client",
         "security": [
@@ -2611,7 +2663,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Subscription"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Subscription"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "limits",
+                        "usage"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -4319,6 +4382,22 @@
           "covered_until": {
             "type": "string",
             "format": "date-time"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "MONTH",
+              "YEAR"
+            ]
+          },
+          "pending": {
+            "$ref": "#/components/schemas/Checkout"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
           }
         },
         "required": [
@@ -4354,12 +4433,34 @@
             "type": "string",
             "format": "uri",
             "pattern": "^https://"
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "MONTH",
+              "YEAR"
+            ]
+          },
+          "amount_clp": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "SETTLED",
+              "CANCELLED"
+            ]
           }
         },
         "required": [
           "id",
-          "redirect_url"
-        ]
+          "interval",
+          "amount_clp",
+          "status"
+        ],
+        "description": "Comprobante de solicitud. El proveedor podrá añadir redirect_url en la Fase 8. El navegador no acredita pagos."
       },
       "Event": {
         "type": "object",
@@ -4611,6 +4712,35 @@
             }
           }
         }
+      },
+      "Usage": {
+        "type": "object",
+        "description": "Listas y contactos del titular, máximo de deseos en una lista y máximo de imágenes en un deseo.",
+        "additionalProperties": false,
+        "properties": {
+          "lists": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contacts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wishes_per_list": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "images_per_wish": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "lists",
+          "contacts",
+          "wishes_per_list",
+          "images_per_wish"
+        ]
       }
     },
     "securitySchemes": {

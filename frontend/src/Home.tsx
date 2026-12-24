@@ -1,13 +1,6 @@
+import { Catalog } from "./Plans";
 import gift from "./regalo.svg";
-import {
-  ArrowRight,
-  Check,
-  Gift,
-  Heart,
-  Link2,
-  Palette,
-  Stars,
-} from "lucide-react";
+import { ArrowRight, Gift, Heart, Link2, Palette, Stars } from "lucide-react";
 export function Brand() {
   return (
     <a href="#inicio" className="logo">
@@ -18,7 +11,7 @@ export function Brand() {
     </a>
   );
 }
-export function Home({ signed }: { signed: boolean }) {
+export function Home({ signed, admin }: { signed: boolean; admin: boolean }) {
   const destination = signed ? "#cuenta" : "#registro";
   return (
     <>
@@ -95,53 +88,7 @@ export function Home({ signed }: { signed: boolean }) {
             </div>
           </div>
         </section>
-        <section id="planes" className="wrap">
-          <h2>Elige tu plan</h2>
-          <p>
-            En esta versión puedes crear tu cuenta y protegerla. Las listas y
-            los planes de pago llegarán en próximas fases.
-          </p>
-          <div className="plans">
-            {["Gratis", "Premium"].map((p, i) => (
-              <article key={p}>
-                <b>{p}</b>
-                <h3>
-                  {i ? "$1.990" : "$0"} <small>CLP / mes</small>
-                </h3>
-                <p>{i ? "O $19.900 CLP al año" : "Gratis para siempre"}</p>
-                <ul>
-                  {[
-                    ...(i
-                      ? [
-                          "Listas, deseos y contactos ilimitados",
-                          "5 imágenes por deseo",
-                          "Eventos, personalización, avisos e historial",
-                        ]
-                      : [
-                          "1 lista de hasta 20 deseos",
-                          "15 contactos",
-                          "1 imagen por deseo",
-                        ]),
-                    "Preferencias, enlaces y contactos por QR",
-                    "Autenticación de doble factor",
-                  ].map((t) => (
-                    <li key={t}>
-                      <Check size={17} />
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-                {i ? (
-                  <strong>Próximamente</strong>
-                ) : (
-                  <a className="btn" href={destination}>
-                    {signed ? "Mi cuenta" : "Crear cuenta gratis"}
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
+        <Catalog signed={signed} admin={admin} />
       </main>
       <footer>
         <Brand />
