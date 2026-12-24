@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from subscriptions import api as billing
 from wishes import api as wish_api
 
-from . import contacts, profiles
+from . import contacts, preferences, profiles
 from .models import Account, Factor, LoginSession
 from .security import Problem, authenticate_session, challenge, current, limit, mail, second_factor
 
@@ -118,6 +118,8 @@ def dispatch(request, route, data, sid):
     if route.startswith("auth/totp/") or route in ("auth/recover", "me/totp/disable"):
         return second_factor(request, data, route.split("/")[-1])
     user = current(request)
+    if route in ("me/preferences", "users/<uuid:sid>/preferences"):
+        return preferences.dispatch(request, user, data, sid)
     if route.startswith("contacts") or route in ("me/qr", "blocks"):
         return contacts.dispatch(request, user, route, data, sid)
     if route in ("me/subscription", "me/subscription/cancel", "checkouts"):
@@ -167,11 +169,12 @@ def endpoint(request, route, method, sid=None):
             "me/photo",
             "wishes/<uuid:sid>/images",
         ):
-            if len(request.body) > 8192:
+            collection = route == "me/preferences"
+            if len(request.body) > (1048576 if collection else 8192):
                 raise Problem("Solicitud demasiado grande.")
             if request.body:
                 data = json.loads(request.body)
-            if not isinstance(data, dict):
+            if not isinstance(data, list if collection else dict):
                 raise Problem("Entrada no válida.")
         result = dispatch(request, route, data, sid)
         if isinstance(result, HttpResponse):
@@ -200,8 +203,8 @@ urlpatterns = [
     path(route, endpoint, {"route": route, "method": method})
     for method, routes in {
         "PATCH": "contacts/<uuid:sid>",
-        "GET": "me/qr me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
-        "GET|PUT": "me",
+        "GET": "users/<uuid:sid>/preferences me/qr me/history users/<uuid:sid>/lists auth/csrf sessions plans me/subscription admin/session users/<uuid:sid> users/<uuid:sid>/photo me/audience",
+        "GET|PUT": "me me/preferences",
         "PUT": "wishes/<uuid:sid>/fulfillment me/photo-access me/birthday-access",
         "POST|DELETE": "me/photo",
         "POST": "contacts/resolve blocks checkouts me/subscription/cancel wishes/<uuid:sid>/images me/password auth/register auth/resend auth/verify-email auth/login auth/logout auth/totp/enroll auth/totp/confirm auth/totp/verify auth/recover me/totp/start me/totp/disable me/reauth",

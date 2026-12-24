@@ -86,6 +86,12 @@ PATCH recibe action. ACCEPT y REJECT corresponden al destinatario de una solicit
 | `PUT /me/preferences` | client | Sustituir preferencias y visibilidad |
 | `GET /users/{userId}/preferences` | client | Consultar preferencias filtradas |
 
+El titular recibe items con key, value y access. PUT recibe directamente un arreglo de esos objetos y devuelve 204. El orden del envío se conserva. Cada valor admite entre 1 y 200 caracteres tras recortar espacios. En la interfaz SIZE empieza en PRIVATE y COLOR, TYPE y STYLE en CONTACTS. El cliente especifica siempre access. SELECTED_CONTACTS exige al menos un UUID de contacto aceptado sin repeticiones. Para las otras opciones se envía recipients vacío.
+
+El envío reemplaza toda la colección de forma atómica. Un arreglo vacío elimina las preferencias. Una entrada inválida devuelve 400 y conserva los valores previos. El cuerpo admite hasta 1 MiB.
+
+GET /users/{userId}/preferences devuelve únicamente key y value visibles. Sin vínculo aceptado, con bloqueo o ante un identificador inexistente responde 404. Si hay vínculo pero ningún valor compartido, devuelve 200 con items vacío. Las colecciones se entregan completas con next_cursor nulo.
+
 ## 006
 
 [Plan de 006-subscriptions](../../specs/006-subscriptions/plan.md) · 6 operaciones

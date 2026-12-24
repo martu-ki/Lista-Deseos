@@ -167,7 +167,10 @@ def edit(owner, profile, data):
     profile.save()
 
 
-def update_policy(owner, policy, data):
+def validate_access(owner, data, eligible=None):
+    if not isinstance(data, dict):
+        raise Problem("Revisa los permisos.")
+
     require_fields(data, ["visibility", "recipients"])
     mode = data["visibility"]
     ids = data["recipients"]
@@ -177,12 +180,17 @@ def update_policy(owner, policy, data):
         or bool(ids) != (mode == "SELECTED_CONTACTS")
     ):
         raise Problem("Revisa la visibilidad y los contactos seleccionados.")
-    eligible = {str(r.other(owner).pk): r for r in contacts(owner)} if ids else {}
+    if eligible is None:
+        eligible = {str(r.other(owner).pk): r for r in contacts(owner)} if ids else {}
     if not all(isinstance(i, str) and i in eligible for i in ids) or len(set(ids)) != len(ids):
         raise Problem("Solo puedes elegir contactos aceptados sin repetir.")
-    policy.visibility = mode
+    return mode, [eligible[i] for i in ids]
+
+
+def update_policy(owner, policy, data):
+    policy.visibility, relations = validate_access(owner, data)
     policy.save(update_fields=["visibility"])
-    policy.relations.set([eligible[i] for i in ids])
+    policy.relations.set(relations)
 
 
 def password(request, owner, data):

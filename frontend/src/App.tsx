@@ -20,6 +20,7 @@ const titles: Record<string, string> = {
   codes: "Guarda tus códigos",
   cuenta: "Mi cuenta",
   privacidad: "Privacidad",
+  preferencias: "Preferencias",
   contactos: "Contactos",
   listas: "Mis listas",
   suscripcion: "Mi plan",
@@ -193,6 +194,7 @@ export function App() {
       "cuenta",
       "privacidad",
       "seguridad",
+      "preferencias",
       "contactos",
       "listas",
       "suscripcion",
@@ -202,9 +204,13 @@ export function App() {
       <Profile
         user={user}
         screen={
-          ["privacidad", "contactos", "listas", "suscripcion"].includes(
-            screen,
-          ) && user.role === "ADMIN"
+          [
+            "privacidad",
+            "preferencias",
+            "contactos",
+            "listas",
+            "suscripcion",
+          ].includes(screen) && user.role === "ADMIN"
             ? "cuenta"
             : screen
         }
@@ -238,6 +244,7 @@ export function App() {
       [
         "cuenta",
         "privacidad",
+        "preferencias",
         "contactos",
         "listas",
         "suscripcion",

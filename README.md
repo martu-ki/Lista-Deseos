@@ -1,12 +1,12 @@
 # Lista de Deseos
 
-**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 5 · Contactos**
+**Versión objetivo 1.0.0 · Siete decisiones aprobadas · Fase 6 · Preferencias de regalo**
 
 Lista de Deseos es una aplicación web para guardar ideas de regalos y compartir preferencias de talla, color, tipo y estilo con familiares y amigos.
 
 Este README describe el comportamiento esperado. En el desarrollo guiado por especificaciones (*Spec-Driven Development*, SDD), cada cambio empieza por definir qué necesita la persona usuaria y cómo comprobar que la solución cumple esa necesidad.
 
-## Inicio rápido · Fase 5
+## Inicio rápido · Fase 6
 
 Requiere Git y Docker con Compose v2.24 o posterior, contenedores Linux y el puerto local 8080 libre. Desde la raíz del clon, copia la plantilla una sola vez. Si ya tienes .env, conserva tus valores.
 
@@ -39,6 +39,22 @@ Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data
 
 [Flujo de identidad](specs/001-authentication/spec.md) · [Protección de cuentas](specs/008-security/spec.md) · [Pruebas de API](backend/tests/test_accounts.py) · [Pruebas de interfaz](frontend/src/App.test.tsx)
 
+### Preferencias de regalo · Fase 6
+
+Abre [Mi cuenta → Preferencias](http://localhost:8080/#preferencias) como cliente. Puedes guardar varios colores, tallas, tipos de regalo y estilos. Cada valor admite hasta 200 caracteres y tiene su propia visibilidad.
+
+| Opción | Quién puede verlo |
+| --- | --- |
+| Solo yo | Tú. Es la opción inicial de cada talla. |
+| Mis contactos | Tus contactos aceptados. Es la opción inicial de colores, tipos y estilos. |
+| Elegir contactos | Solo las personas que marques entre tus contactos aceptados. |
+
+Por ejemplo, guarda «Camiseta M» para Ana y «Calzado 40» solo para ti. Pulsa **Guardar preferencias**. Los espacios vacíos no se guardan. Puedes quitar valores o descartar los cambios antes de guardarlos.
+
+En **Contactos → Ver preferencias** aparecen únicamente los datos que esa persona comparte contigo. Al eliminar o bloquear el vínculo se pierde el acceso. Las selecciones individuales no se restauran automáticamente al volver a aceptar a la persona. Los permisos de las listas se gestionan aparte.
+
+[Especificación 005](specs/005-preferences/spec.md) · [ADR-003](docs/decisions/ADR-003-privacy.md) · [Pruebas y trazabilidad](specs/005-preferences/tasks.md)
+
 ### Contactos · Fase 5
 
 1. Inicia sesión como cliente y abre [Mi cuenta → Contactos](http://localhost:8080/#contactos). Busca el nombre de usuario completo, con o sin @.
@@ -47,7 +63,7 @@ Nginx publica solo el puerto de loopback. MySQL 8.4 conserva datos en mysql_data
 4. Tras la aceptación, abre **Ver listas** y elige una lista autorizada. Cada titular decide a quién da acceso desde **Mis listas**. El contacto no obtiene acceso a las listas privadas, correo o teléfono.
 5. **Eliminar** revoca el vínculo de ambas personas. **Bloquear** impide nuevas solicitudes y también está disponible en el resultado de búsqueda. Desde **Bloqueados** puedes desbloquear sin restaurar la amistad. Una nueva aceptación vuelve a dar acceso a lo compartido con todos los contactos. Los permisos individuales anteriores deben asignarse de nuevo.
 
-El QR identifica la cuenta y no sirve para iniciar sesión. El límite de 15 contactos de GRATIS se comprueba para ambas partes al aceptar. Las solicitudes pendientes no consumen cupo. Las preferencias de regalo se implementan por separado en 005.
+El QR identifica la cuenta y no sirve para iniciar sesión. El límite de 15 contactos de GRATIS se comprueba para ambas partes al aceptar. Las solicitudes pendientes no consumen cupo.
 
 [Especificación 004](specs/004-contacts/spec.md) · [Decisiones de privacidad](docs/decisions/ADR-003-privacy.md) · [Pruebas](specs/004-contacts/tasks.md)
 
@@ -138,7 +154,7 @@ La versión 1.0 usa un **monolito modular**. El navegador y la API comparten ori
 | [ADR-006](docs/decisions/ADR-006-data-model.md) | MySQL 8.4 LTS, InnoDB y 21 tablas y 29 relaciones | [Diagrama ER](docs/database/er-model.md) · [Diccionario](docs/database/data-dictionary.md) |
 | [ADR-007](docs/decisions/ADR-007-api-security.md) | API REST bajo `/api/v1`, sesiones, CSRF y TOTP | [64 operaciones](docs/api/README.md) · [OpenAPI 3.1](docs/api/openapi.json) · [Errores](docs/api/error-codes.md) |
 
-Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002 y 008 y GET /admin/session se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006, las 14 operaciones de 003 y las 6 de 004. Las 64 operaciones del catálogo incluyen las fases futuras.
+Para seguir un requisito desde el caso de aceptación hasta la prueba, abre el plan del módulo y consulta las operaciones y tablas asociadas. A los módulos 001, 002 y 008 y GET /admin/session se suman el catálogo, consulta de suscripción, solicitudes y cancelación de 006, las 14 operaciones de 003, las 6 de 004 y las 3 de 005. Las 64 operaciones del catálogo incluyen las fases futuras.
 
 ### Pantallas y acciones
 

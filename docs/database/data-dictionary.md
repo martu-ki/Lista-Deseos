@@ -16,7 +16,7 @@ Cada tabla incluye id (PK, UUID en BINARY(16)) y created_at (DATETIME(6) UTC). L
 | block | `blocker_id` → account, `blocked_id` → account |
 | policy | `owner_id` → account, `visibility` |
 | recipient | `policy_id` → policy, `relation_id` → relation |
-| preference | `account_id` → account, `policy_id!` → policy, `kind`, `value` |
+| preference | `account_id` → account, `policy_id!` → policy, `kind` (COLOR, SIZE, TYPE o STYLE), `value` VARCHAR(200), `position` entero sin signo, `created_at` |
 | wishlist | `account_id` → account, `policy_id!` → policy, `title`, `event_date?` |
 | wish | `wishlist_id` → wishlist, `title`, `link?`, `fulfilled_at?` |
 | image | `wish_id` → wish, `object_key!`, `position` |

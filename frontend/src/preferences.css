@@ -1,0 +1,121 @@
+.preferences > p {
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+.pref-heading,
+.pref-heading h3,
+.pref-actions,
+.shared-prefs dt {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pref-heading {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.pref-heading svg,
+.shared-prefs svg {
+  color: var(--accent);
+}
+.pref-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(185px, 1fr) 34px;
+  gap: 12px;
+  align-items: end;
+  padding-top: 16px;
+}
+.pref-row + .pref-row {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.pref-row > label,
+.pref-row .contacts {
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+}
+.pref-select {
+  display: block;
+  position: relative;
+  margin-top: 8px;
+}
+.pref-select svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--accent);
+}
+.pref-select select,
+.pref-row > label input {
+  height: 46px;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.pref-select select {
+  padding-left: 36px;
+}
+.pref-row > button {
+  justify-content: center;
+  height: 46px;
+  color: var(--accent);
+}
+.pref-row .contacts {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.pref-row .contacts small,
+.pref-actions [role="alert"] {
+  color: #982d29;
+}
+.pref-actions {
+  gap: 18px;
+  padding: 6px 0;
+}
+.profile .pref-actions .btn {
+  margin: 0;
+}
+.shared-prefs {
+  display: grid;
+  gap: 16px;
+  background: #fffbf7;
+  padding: 18px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.shared-prefs dt {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.shared-prefs dd {
+  display: inline-block;
+  max-width: 100%;
+  margin: 4px 8px 0 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #fae7db;
+}
+@media (max-width: 960px) {
+  .pref-row {
+    grid-template-columns: minmax(0, 1fr) 38px;
+  }
+  .pref-row > button {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .pref-row > label:nth-child(2) {
+    grid-column: 1/-1;
+  }
+}

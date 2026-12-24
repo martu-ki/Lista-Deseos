@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  Heart,
   Gift,
   Camera,
   Crown,
@@ -15,6 +16,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { api, ApiError, type User, type Access } from "./api";
+import { Preferences } from "./Preferences";
 import { Contacts } from "./Contacts";
 import { Lists } from "./Lists";
 import { MyPlan } from "./Plans";
@@ -34,6 +36,7 @@ type Run = (task: () => Promise<void>, message?: string) => void;
 const tabs = [
   ["cuenta", "Perfil personal", UserRound],
   ["listas", "Mis listas", Gift],
+  ["preferencias", "Preferencias", Heart],
   ["contactos", "Contactos", UsersRound],
   ["privacidad", "Privacidad", Eye],
   ["seguridad", "Seguridad", ShieldCheck],
@@ -392,6 +395,7 @@ export function Profile({
               .filter(
                 ([hash]) =>
                   ![
+                    "preferencias",
                     "contactos",
                     "listas",
                     "privacidad",
@@ -417,6 +421,7 @@ export function Profile({
             {error && <p role="alert">{error}</p>}
           </div>
           <fieldset key={screen} disabled={busy}>
+            {screen === "preferencias" && <Preferences onExpired={onExpired} />}
             {screen === "contactos" && (
               <Contacts user={user} onExpired={onExpired} />
             )}

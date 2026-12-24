@@ -170,3 +170,22 @@ class Profile(ProfileRecord):
 
     class Meta:
         db_table = "profile"
+
+
+class Preference(ProfileRecord):
+    class Kind(models.TextChoices):
+        COLOR = "COLOR", "Color"
+        SIZE = "SIZE", "Talla"
+        TYPE = "TYPE", "Tipo"
+        STYLE = "STYLE", "Estilo"
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE)
+    policy = models.OneToOneField(Policy, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=5, choices=Kind.choices)
+    value = models.CharField(max_length=200)
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = "preference"
+        ordering = ("position", "id")
+        indexes = (models.Index(fields=["account", "kind"], name="preference_account_kind"),)

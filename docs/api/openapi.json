@@ -4005,6 +4005,7 @@
           },
           "value": {
             "type": "string",
+            "maxLength": 200,
             "minLength": 1
           },
           "access": {
@@ -4032,6 +4033,7 @@
           },
           "value": {
             "type": "string",
+            "maxLength": 200,
             "minLength": 1
           }
         },

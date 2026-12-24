@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { api, ApiError, type User } from "./api";
 
+import { SharedPreferences } from "./Preferences";
 import "./contacts.css";
 
 const MyCode = lazy(async () => ({
@@ -83,6 +84,7 @@ export function Contacts({ user, onExpired }: Props) {
   const [quota, setQuota] = useState(false);
   const [error, fail] = useState("");
   const [notice, say] = useState("");
+  const [viewer, showPreferences] = useState<string>();
   const [shared, setShared] = useState<{
     id: string;
     lists: List[];
@@ -121,6 +123,7 @@ export function Contacts({ user, onExpired }: Props) {
     }
   }
   async function reload() {
+    showPreferences(undefined);
     setShared(undefined);
     setMatch(undefined);
     const result = await api<{ items: Relation[] }>("contacts");
@@ -181,10 +184,12 @@ export function Contacts({ user, onExpired }: Props) {
   }
   function view(person: Peer) {
     if (shared?.id === person.id) {
+      showPreferences(undefined);
       setShared(undefined);
       return;
     }
     void run(async () => {
+      showPreferences(undefined);
       setShared(undefined);
       const result = await api<{ items: List[] }>(
         "users/" + person.id + "/lists",
@@ -320,6 +325,7 @@ export function Contacts({ user, onExpired }: Props) {
               aria-pressed={group === g}
               onClick={() => {
                 switchGroup(g);
+                showPreferences(undefined);
                 setShared(undefined);
                 say("");
                 fail("");
@@ -346,6 +352,20 @@ export function Contacts({ user, onExpired }: Props) {
                       {shared?.id === r.peer.id
                         ? "Cerrar listas"
                         : "Ver listas"}
+                    </button>
+                    <button
+                      className="text-action"
+                      aria-expanded={viewer === r.peer.id}
+                      onClick={() => {
+                        setShared(undefined);
+                        showPreferences(
+                          viewer === r.peer.id ? undefined : r.peer.id,
+                        );
+                      }}
+                    >
+                      {viewer === r.peer.id
+                        ? "Cerrar preferencias"
+                        : "Ver preferencias"}
                     </button>
                     <button onClick={() => change(r, "REMOVE")}>
                       Eliminar
@@ -380,6 +400,9 @@ export function Contacts({ user, onExpired }: Props) {
                 )}
               </div>
             </div>
+            {group === "friends" && viewer === r.peer.id && (
+              <SharedPreferences id={r.peer.id} onExpired={onExpired} />
+            )}
             {shared?.id === r.peer.id && (
               <div className="shared-lists">
                 {!shared.lists.length && (
